@@ -1,9 +1,12 @@
 {
-  "name": "fgv-study-app",
+  "name": "concoursing",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.13.0" },
+  "engines": {
+    "node": ">=22.13.0",
+    "npm": ">=11"
+  },
   "scripts": {
     "dev": "next dev --webpack --hostname 127.0.0.1 --port 3001",
     "build": "next build --webpack",
@@ -33,5 +36,6 @@
     "typescript": "6.0.3",
     "typescript-eslint": "8.73.0",
     "vitest": "4.1.12"
-  }
+  },
+  "packageManager": "npm@11.21.3"
 }

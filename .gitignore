@@ -22,3 +22,4 @@ __pycache__/
 .agents/
 .codex/
 .git-store/
+app/.next-e2e/
