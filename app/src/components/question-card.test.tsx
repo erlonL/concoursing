@@ -9,10 +9,8 @@ describe("audited question rendering", () => {
     expect(html).toContain("<u>aonde</u>");
     expect(html).not.toContain("dangerouslySetInnerHTML");
   });
-  it("renders restored formula and annulment status", () => {
+  it("renders the restored formula", () => {
     const formula = renderToStaticMarkup(<QuestionCard question={questions[50]} />);
-    const annulled = renderToStaticMarkup(<QuestionCard question={questions[29]} />);
     expect(formula).toContain("1/(1+e⁻ᶻ)");
-    expect(annulled).toContain("Questão anulada pela FGV");
   });
 });

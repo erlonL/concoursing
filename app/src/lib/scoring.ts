@@ -1,4 +1,4 @@
-import { getQuestion, questions, type Category, type ExamQuestion, type Letter } from "./exam";
+import { getQuestion, questionsFor, type Category, type ExamQuestion, type Letter } from "./exam";
 
 export type Result = "correct" | "incorrect" | "annulled" | "unanswered";
 export type ScoredResponse = {
@@ -47,7 +47,7 @@ export function sessionTotals(order: string[], responses: ScoredResponse[]): Tot
   }
   const answeredScorable = correct + incorrect;
   return {
-    visible: order.length, scorable, answeredScorable, correct, incorrect,
+    visible: scorable, scorable, answeredScorable, correct, incorrect,
     unansweredScorable, annulledAnswered,
     accuracy: answeredScorable ? correct / answeredScorable : null,
   };
@@ -55,8 +55,8 @@ export function sessionTotals(order: string[], responses: ScoredResponse[]): Tot
 
 export type Progress = {
   coverage: number;
-  visible: 70;
-  scorable: 69;
+  visible: number;
+  scorable: number;
   first: { correct: number; answered: number; accuracy: number | null };
   repeats: { correct: number; answered: number; accuracy: number | null };
   byCategory: Record<Category, { covered: number; visible: number; correct: number; answered: number }>;
@@ -68,19 +68,18 @@ export function progress(responses: ScoredResponse[]): Progress {
   const first = { correct: 0, answered: 0, accuracy: null as number | null };
   const repeats = { correct: 0, answered: 0, accuracy: null as number | null };
   const byCategory: Progress["byCategory"] = {
-    portugues: { covered: 0, visible: 20, correct: 0, answered: 0 },
-    "legislacao-etica": { covered: 0, visible: 10, correct: 0, answered: 0 },
-    especificos: { covered: 0, visible: 40, correct: 0, answered: 0 },
+    portugues: { covered: 0, visible: questionsFor("portugues").length, correct: 0, answered: 0 },
+    "legislacao-etica": { covered: 0, visible: questionsFor("legislacao-etica").length, correct: 0, answered: 0 },
+    especificos: { covered: 0, visible: questionsFor("especificos").length, correct: 0, answered: 0 },
   };
   for (const response of sorted) {
     const question = getQuestion(response.questionId);
-    if (!question || !response.choice) continue;
+    if (!question || question.keyStatus !== "scored" || !response.choice) continue;
     const isFirst = !seen.has(question.id);
     if (isFirst) {
       seen.add(question.id);
       byCategory[question.category].covered++;
     }
-    if (question.keyStatus === "annulled") continue;
     const bucket = isFirst ? first : repeats;
     bucket.answered++;
     if (response.result === "correct") bucket.correct++;
@@ -89,5 +88,5 @@ export function progress(responses: ScoredResponse[]): Progress {
   }
   first.accuracy = first.answered ? first.correct / first.answered : null;
   repeats.accuracy = repeats.answered ? repeats.correct / repeats.answered : null;
-  return { coverage: seen.size, visible: questions.length as 70, scorable: 69, first, repeats, byCategory };
+  return { coverage: seen.size, visible: questionsFor("all").length, scorable: questionsFor("all").length, first, repeats, byCategory };
 }

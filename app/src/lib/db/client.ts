@@ -18,19 +18,22 @@ export function getNativeDb(): DatabaseSync {
 
 function applyMigration(sqlite: DatabaseSync): void {
   sqlite.exec("CREATE TABLE IF NOT EXISTS app_migration (name TEXT PRIMARY KEY, applied_at TEXT NOT NULL)");
-  const name = "0000_initial";
-  if (sqlite.prepare("SELECT name FROM app_migration WHERE name = ?").get(name)) return;
-  const migration = readFileSync(path.join(process.cwd(), "drizzle", `${name}.sql`), "utf8");
-  sqlite.exec("BEGIN IMMEDIATE");
-  try {
-    for (const statement of migration.split("--> statement-breakpoint")) {
-      if (statement.trim()) sqlite.exec(statement);
+  const journal = JSON.parse(readFileSync(path.join(process.cwd(), "drizzle/meta/_journal.json"), "utf8")) as { entries: { tag: string }[] };
+  for (const { tag: name } of journal.entries) {
+    sqlite.exec("BEGIN IMMEDIATE");
+    try {
+      if (!sqlite.prepare("SELECT name FROM app_migration WHERE name = ?").get(name)) {
+        const migration = readFileSync(path.join(process.cwd(), "drizzle", `${name}.sql`), "utf8");
+        for (const statement of migration.split("--> statement-breakpoint")) {
+          if (statement.trim()) sqlite.exec(statement);
+        }
+        sqlite.prepare("INSERT INTO app_migration (name, applied_at) VALUES (?, ?)").run(name, new Date().toISOString());
+      }
+      sqlite.exec("COMMIT");
+    } catch (error) {
+      sqlite.exec("ROLLBACK");
+      throw error;
     }
-    sqlite.prepare("INSERT INTO app_migration (name, applied_at) VALUES (?, ?)").run(name, new Date().toISOString());
-    sqlite.exec("COMMIT");
-  } catch (error) {
-    sqlite.exec("ROLLBACK");
-    throw error;
   }
 }
 
