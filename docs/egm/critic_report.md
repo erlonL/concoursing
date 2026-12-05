@@ -2,7 +2,7 @@
 
 Target: feature specification, lines 1–133. Three independent Luna xhigh Goldfish reviewed design, structure, and style with the local reading list. External URLs were excluded.
 
-## Design critic
+  ## Design critic
 
 ### Major: Full local stack lacks a cost comparison
 

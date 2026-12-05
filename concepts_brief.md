@@ -1,11 +1,13 @@
-# Personal FGV Exam Study App
+# Concoursing — Concurso Study App
+
+> Scope correction (2026-12-05): Concoursing serves general concurso preparation. The first MVP focuses on the TJ-RJ Analista de Inteligência Artificial position; the saved FGV paper supplies the initial bank. References to this paper below constrain the MVP implementation, not the product identity. The first slice remains in acceptance; code and build checks alone do not establish end-user functionality.
 
 * **Author:** erlonL
 * **Date:** 2026-12-03
 
 ## Overview
 
-Build a personal Next.js app for studying the 70 objective questions in the saved FGV TJ-RJ Analista Judiciário – Tecnologia da Informação – Analista de Inteligência Artificial, type 1 exam. The app should let the learner choose all questions or an exam category, practice in review or timed mode, inspect results, and resume studying from an initial page that shows progress. The supplied screenshots guide the interaction and visual design. The same repository will contain `app/` for Next.js and `agent/` for a FastAPI service. They run locally on different ports; the agent service serves AI features to the app.
+Build Concoursing, a personal app for general concurso preparation. Its MVP focuses on the TJ-RJ Analista de Inteligência Artificial position and uses the saved FGV type 1 paper as its initial 70-question bank. The app should let the learner choose all questions or an exam category, practice in review or timed mode, inspect results, and resume studying from an initial page that shows progress. The supplied screenshots guide the interaction and visual design. The same repository will contain `app/` for Next.js and `agent/` for a FastAPI service. They run locally on different ports; the agent service serves AI features to the app.
 
 After a response in review mode, show the official keyed answer. The AI tutor starts only when the learner opens chat about a question. It should explain its reasoning in direct language, use examples when helpful, and link its sources. The learner can challenge the explanation and check external sources. Generated analysis does not change the official key or a recorded score.
 
@@ -13,7 +15,7 @@ After a response in review mode, show the official keyed answer. The AI tutor st
 
 The repository contains the source PDF, 70 extracted questions and 350 options, a separate key image and text file, and 21 design screenshots. The validator checks question counts and structure, but it does not prove that formatting or answer mapping is accurate. Some Portuguese questions refer to underlined words that the JSON does not preserve. Formula and glyph fidelity also need checking. Audit the content before relying on it in the quiz.
 
-The key image says **Gabarito Definitivo**. Question 30 is marked `*`, whose meaning is not explained in the local files. The app needs an explicit status and scoring rule for it. Each scored attempt should retain the key version used so a later correction does not silently rewrite history.
+Each question needs an explicit grading status from the audited key. Each scored attempt should retain the key version used so a later correction does not silently rewrite history.
 
 The screenshots describe a larger product. This exam has only three categories of 20, 10, and 40 questions, with no finer tags for the 40 specific-knowledge items. Show unique coverage, first-attempt accuracy, and later practice results by available category. Repeated accuracy on this paper is useful feedback but does not establish broad mastery or predict exam performance.
 
@@ -49,7 +51,7 @@ For one learner, high-scale infrastructure and broad analytics add maintenance w
 
 ## Key Decisions & Staging for Next Steps
 
-1. **Verify the study material.** Compare all 70 questions with the PDF, restore meaningful underline and notation, validate the key-to-question join, and confirm the meaning of `*` for question 30 from the official source. Freeze a version of the question set and key; attempts refer to that version. Corrections create a new version, while old scores remain pinned unless explicitly regraded.
+1. **Verify the study material.** Compare all 70 questions with the PDF, restore meaningful underline and notation, validate the key-to-question join, and verify grading exceptions against the official source. Freeze a version of the question set and key; attempts refer to that version. Corrections create a new version, while old scores remain pinned unless explicitly regraded.
 2. **Build the review loop.** Choose all questions or a category; answer; reveal the keyed answer; continue; resume; and see coverage and accuracy on the initial page. Use stable exam-scoped IDs and retain first attempts separately from repeats.
 3. **Add the other confirmed practice features.** Timed mode, saved questions, notes, history, and category results belong to the proposed first version. Define timer length, submission, reload, and scoring before coding timed mode; do not call an objective-only timer the full five-hour exam.
 4. **Add the on-demand tutor.** Pass the current question and necessary answer context. Show source title, URL, date or version, and the supporting passage for important claims. Handle unsupported and conflicting claims. Keep the official key unchanged. Set request limits and an AI failure state that does not block practice.

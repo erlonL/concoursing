@@ -1,24 +1,48 @@
-# Personal FGV Exam Study App
+# Concoursing — Concurso Study App
+
+> Scope correction (2026-12-05): Concoursing serves general concurso preparation. The first MVP focuses on the TJ-RJ Analista de Inteligência Artificial position; the saved FGV paper supplies the initial bank. References to this paper below constrain the MVP implementation, not the product identity. The first slice remains in acceptance; code and build checks alone do not establish end-user functionality.
 
 * **Author:** erlonL
 * **Status:** Proposed
 * **Date:** 2026-12-03
 
+## Notes access, timing, and session management (2026-12-05)
+
+The restriction on earlier notes applies only while resolving questions. Outside practice, Notes provides direct previews and text search, and completed-session question review shows its own note. Notes remain scoped by session and question.
+
+Timed sessions have a configurable per-question budget from 1 to 3600 seconds. Both practice modes persist time spent on each question until confirmation, or until the session is ended with the current item unanswered. Results show per-question time, total recorded question time, and wall-clock session duration including pauses. Historical responses with no recorded time are explicitly labeled as unavailable. Closing/navigating/reloading persists cumulative question time; time outside the runner is excluded from it.
+
+History offers separate links and actions to finish an active session or delete any session. Finishing records remaining items as unanswered and retains the session and notes. Deletion removes only that session and its dependent responses/notes, retaining global bookmarks and other sessions. The UI explains the consequence and allows canceling before either action.
+
+## Current practice bank and results interaction (2026-12-05)
+
+Only the 69 questions with an official correct answer are available for study (20 Portuguese, 9 legislation/ethics, 40 specific knowledge). Retired items are excluded from new sessions, resumed active sessions, coverage, saved lists, and historical result views. Raw source artifacts and recorded responses are retained. Results no longer show an annulled-question metric or a visible/scorable count distinction.
+
+A result row opens a modal over the current summary. It loads the completed session’s question and original displayed alternative mapping, preserving the selected choice and correct answer. Closing restores the results context and focus. The standalone review route remains available by direct link, including modified-click on the result row. Active sessions cannot reveal answers through the modal endpoint.
+
+## Accepted practice corrections (2026-12-05)
+
+- Notes belong to a session and question. A repeat in a new session starts blank. Previous notes are available only through an explicitly opened archive, without previews or shortcuts in the runner. Unscoped legacy notes remain read-only in that archive.
+- A small icon bookmark in the question header replaces the sidebar save button.
+- Every new session shuffles alternatives independently of question order. Persist the permutation and map displayed letters back to canonical bank content for scoring; results and session review use the displayed mapping. Previously recorded answers retain their old mapping.
+- Session setup accepts a quantity from 1 to the area's available total. Smaller selections are sampled without replacement; sequential/shuffled refers only to their presentation order.
+- Hide original question numbers and PDF pages in practice. Display only position within the current session.
+
 ## Overview
 
-This design covers a personal study app for the 70 objective questions in the saved FGV TJ-RJ Analista Judiciário – Tecnologia da Informação – Analista de Inteligência Artificial, type 1 exam. The app will help one learner practice the paper, return to earlier work, and inspect the basis for an answer when they choose to ask. The repository will contain a Next.js app in `app/` and a FastAPI agent service in `agent/`. They will run locally on separate ports, and the app will call the agent service for AI features.
+Concoursing helps a learner organize preparation for public competitive exams. This design’s MVP focuses on the TJ-RJ Analista de Inteligência Artificial position, using the 70 objective questions from the saved FGV type 1 paper as its initial bank. The app will help one learner practice the paper, return to earlier work, and inspect the basis for an answer when they choose to ask. The repository will contain a Next.js app in `app/` and a FastAPI agent service in `agent/`. They will run locally on separate ports, and the app will call the agent service for AI features.
 
 The supplied screenshots guide the practice flow and visual style. The exam PDF and definitive answer-key image remain the sources for question content and grading. An agent can discuss an answer and cite external sources, but its interpretation does not change the official key or an attempt's recorded score.
 
 ## The Problem
 
-The exam and answer key are saved as separate files. Studying directly from them makes it hard to run focused practice, resume a session, see which questions have been covered, or compare results across the three available categories. The extracted JSON makes the questions easier to use in an app, but it has not preserved every meaningful mark from the PDF. Some questions refer to underlined text. The [FGV definitive key](https://conhecimento.fgv.br/sites/default/files/concursos/tjrj-analista-gabarito-definitivo.pdf) marks question 30 with `*` and defines that mark as an annulled question. The [exam notice](https://conhecimento.fgv.br/sites/default/files/concursos/edital-de-abertura-retificado-05-tjrj-analista-judiciario-06.03.26.pdf) says the point for an annulled objective question is awarded to every candidate. This app will measure practice accuracy on the 69 scorable questions, so question 30 must stay visible but cannot count as right or wrong.
+The exam and answer key are saved as separate files. Studying directly from them makes it hard to run focused practice, resume a session, see which questions have been covered, or compare results across the three available categories. The extracted JSON makes the questions easier to use in an app, but it has not preserved every meaningful mark from the PDF. Some questions refer to underlined text. The official answer key supplies each question’s grading status. Keep audit exceptions in the bank metadata and source audit; practice accuracy uses only scorable responses.
 
 When the learner wants to understand a disputed answer, a bare model response is not enough. The learner needs to see the official answer separately from the agent's reasoning, inspect the passages behind the agent's claims, and return to the discussion later. Repeated success on this fixed set of questions should be reported as practice performance, not as proof of exam mastery.
 
 ## Goals
 
-* Display all 70 objective questions with their five options after checking the text, emphasis, formulas, and answer-key mapping against the saved source artifacts. Label question 30 as annulled, keep it available for study, and exclude it from practice accuracy and quiz scores. Show denominators based on 69 scorable questions.
+* Display all 70 objective questions with their five options after checking the text, emphasis, formulas, and answer-key mapping against the saved source artifacts. Preserve grading status from the audited bank and label scoring denominators clearly.
 * Let the learner practice all questions or one of the three exam categories in review and timed modes. Review mode reveals the keyed answer after a response; timed mode reveals results after submission.
 * Preserve attempts, in-progress sessions, saved questions, notes, and quiz history across normal app restarts. Show coverage and accuracy on the initial page with separate first-attempt and repeat measures and clear denominators.
 * Provide a question-specific chat that starts only when the learner opens it. Carry the question, the learner's choice, and the official key into the discussion, and keep the thread available to revisit or continue.
@@ -31,7 +55,6 @@ When the learner wants to understand a disputed answer, a bare model response is
 * Public accounts, community features, email reminders, or a full lesson library from the reference site.
 * A score labeled as validated mastery or a prediction of the real exam result from this fixed 70-question bank.
 * Automatic AI explanations after every answer or AI-generated changes to the official key.
-* Mirroring the FGV's awarded point for question 30 in the app's practice score.
 
 ## Open Questions
 
@@ -45,7 +68,7 @@ When the learner wants to understand a disputed answer, a bare model response is
 
 * **Given:** The audited exam and key are loaded, and the learner has earlier progress.
 * **When:** The learner opens the initial page, chooses all questions or a category, answers in review mode, and returns later.
-* **Then:** The answer appears after each response, attempts and session position survive the restart, and coverage and accuracy have stated denominators. Question 30 appears as annulled and does not affect scores.
+* **Then:** The answer appears after each response, attempts and session position survive the restart, and coverage and accuracy have stated denominators. Annulled items remain available for study and do not affect accuracy.
 
 ### Timed practice
 
@@ -85,7 +108,7 @@ FastAPI agent (agent/, 127.0.0.1) --- agent-owned Postgres
    +--- Langfuse Lite -> local trace SQLite
 ```
 
-**Study data.** The audited question set and key form an immutable exam revision. The app uses stable IDs that include the exam and question number. A corrected question or key creates a new revision; an earlier attempt keeps the revision and score used at the time. The app database stores quiz sessions, responses, notes, saved questions, and progress. Question 30 has an annulled status, remains available for study, and is excluded from right/wrong totals. First-attempt accuracy and repeat performance use scorable-question denominators; coverage may still count all 70 questions if its label makes that clear. The app database file and local backups must be ignored by Git.
+**Study data.** The audited question set and key form an immutable exam revision. The app uses stable IDs that include the exam and question number. A corrected question or key creates a new revision; an earlier attempt keeps the revision and score used at the time. The app database stores quiz sessions, responses, notes, saved questions, and progress. Annulled items remain available for study and are excluded from right/wrong totals. First-attempt accuracy and repeat performance use scorable-question denominators; coverage may still count all 70 questions if its label makes that clear. The app database file and local backups must be ignored by Git.
 
 **App-to-agent boundary.** Browser code calls fixed Next.js agent routes. Those routes validate the requested operation and input, check the browser request's origin, and forward to fixed FastAPI endpoints; callers cannot provide an arbitrary upstream URL. A bearer secret from local server configuration authenticates Next.js to FastAPI and is never sent to browser code. FastAPI listens on loopback (`127.0.0.1`), meaning only processes on the same machine can connect to its port. Postgres also stays private. The proxy forwards streamed progress without first buffering a full research result. If the agent service is unavailable, the app shows an AI error while quiz state remains usable.
 
@@ -137,12 +160,12 @@ This is the complete file plan for the first local release. All paths are relati
 
 ### Exam audit and immutable bank
 
-The extraction is an input, not the bank read by the app. Compare all 70 stems and 350 options visually with the saved PDF, including underlines, formulas, glyphs, and order. Compare the saved key text with its image and the FGV definitive key. Record the source page and review result for each item. Freeze a revision such as `tjrj-analista-ia-t1-2026-r1`; a later correction creates `r2` rather than changing attempts already scored under `r1`. Question 30 stays visible with `annulled` status and no keyed option.
+The extraction is an input, not the bank read by the app. Compare all 70 stems and 350 options visually with the saved PDF, including underlines, formulas, glyphs, and order. Compare the saved key text with its image and the FGV definitive key. Record the source page and review result for each item. Freeze a revision such as `tjrj-analista-ia-t1-2026-r1`; a later correction creates `r2` rather than changing attempts already scored under `r1`. Preserve any annulled status without inventing a keyed option.
 
 | File | Action and reason |
 | --- | --- |
 | `data/fgv/audit.md` | **Create:** Record per-question PDF page and visual audit, corrections, key-image comparison, official annulment evidence, and revision freeze. |
-| `data/fgv/scripts/validate_exam.py` | **Modify:** Retain extraction checks and validate the curated bank's 70 stable IDs, five options each, 20/10/40 category counts, 69 scored keys, question 30 annulment, and audit coverage. |
+| `data/fgv/scripts/validate_exam.py` | **Modify:** Retain extraction checks and validate the curated bank's 70 stable IDs, five options each, 20/10/40 category counts, official grading statuses, and audit coverage. |
 | `app/src/data/exam-r1.json` | **Create:** Store audited objective stems, options, safe inline formatting marks, category, page, key status/letter, and revision. Exclude the discursive item and executable HTML. |
 | `app/src/data/exam-r1.manifest.json` | **Create:** Store title, revision, counts, source hashes, FGV key provenance links, audit date, and content hash for history and cache identity. |
 
@@ -162,9 +185,9 @@ Generate one service bearer secret for the two server processes; browser code ne
 
 ### Next.js study app
 
-Use server-side Drizzle with `better-sqlite3`. The app database has `quiz_session` (revision, mode, category, frozen order, position, state, time remaining), `response` (session, question, choice or unanswered, time, key revision/status, result), `saved_question`, and `note`. A unique session/question response and client action ID make writes idempotent. Review mode reveals the key after a committed answer; timed mode waits until the result page. The timed default is 120 seconds per question. Persist remaining time every five seconds, on navigation and visibility changes, and with a best-effort page-exit beacon; closing or reloading pauses at the last saved value. Visible expiry records unanswered and advances. A monotonic browser clock drives display while server timestamps and action IDs prevent duplicate writes. A crash can restore at most five seconds of unused time. The UI states this pause behavior. Ordering is frozen at start, sequential or shuffled.
+Use server-side Drizzle with `better-sqlite3`. The app database has `quiz_session` (revision, mode, category, frozen question order and alternative permutations, position, state, time remaining), `response` (session, question, choice or unanswered, time, key revision/status, result), `saved_question`, and `session_note` (session, question, body, update time); the original `note` table remains a read-only legacy archive. A unique session/question response and client action ID make writes idempotent. Review mode reveals the key after a committed answer; timed mode waits until the result page. The timed default is 120 seconds per question. Persist remaining time every five seconds, on navigation and visibility changes, and with a best-effort page-exit beacon; closing or reloading pauses at the last saved value. Visible expiry records unanswered and advances. A monotonic browser clock drives display while server timestamps and action IDs prevent duplicate writes. A crash can restore at most five seconds of unused time. The UI states this pause behavior. Ordering is frozen at start, sequential or shuffled.
 
-Central scoring excludes annulled question 30 from right/wrong totals. Answered scorable questions form accuracy's denominator; timed unanswered scorable items are shown separately as missed opportunities. Home coverage labels all 70 visible questions; accuracy labels the 69 scorable questions and distinguishes first attempts from repeats. Historic results retain the bank/key revision used at the time.
+Central scoring excludes annulled items from right/wrong totals. Answered scorable questions form accuracy's denominator; timed unanswered scorable items are shown separately as missed opportunities. Home coverage labels all 70 visible questions; accuracy labels the 69 scorable questions and distinguishes first attempts from repeats. Historic results retain the bank/key revision used at the time.
 
 | File | Action and reason |
 | --- | --- |
@@ -192,11 +215,11 @@ Central scoring excludes annulled question 30 from right/wrong totals. Answered 
 | `app/src/app/page.tsx` | **Create:** Show initial-page progress, category breakdown, resume, and start actions with labeled denominators. |
 | `app/src/app/practice/page.tsx` | **Create:** Provide category/all, review/timed, order, and timer setup. |
 | `app/src/app/practice/[sessionId]/page.tsx` | **Create:** Load the persisted session and current question without leaking timed answers. |
-| `app/src/app/questions/[revision]/[questionId]/page.tsx` | **Create:** Reopen a specific question, note, and saved tutor thread from history/results/saved lists, including older bank revisions. |
+| `app/src/app/questions/[revision]/[questionId]/page.tsx` | **Create:** Reopen a saved question without automatically loading notes. Completed-session review has a separate route preserving its displayed alternatives. |
 | `app/src/app/results/[sessionId]/page.tsx` | **Create:** Show finished totals, category results, unanswered/annulled items, and review links. |
 | `app/src/app/history/page.tsx` | **Create:** List previous and resumable sessions. |
 | `app/src/app/saved/page.tsx` | **Create:** List saved questions with review links. |
-| `app/src/app/notes/page.tsx` | **Create:** List notes with question links. |
+| `app/src/app/notes/page.tsx` | **Create:** Show a collapsed archive without note previews; individual note routes require explicit selection. |
 | `app/src/app/sources/[sourceId]/page.tsx` | **Create:** Show a saved source snapshot's title, URL, retrieval time, exact cited passage, and locally retained text for inspection. |
 | `app/src/app/api/study/[...operation]/route.ts` | **Create:** Allowlist study operations, validate IDs/payloads and same-origin writes, and commit repository transactions. |
 | `app/src/app/api/agent/[...operation]/route.ts` | **Create:** Allowlist agent operations, attach server-only bearer secret, forward streams/cancel, and show service-unavailable errors. Never accept an arbitrary upstream URL. |
@@ -206,7 +229,7 @@ Central scoring excludes annulled question 30 from right/wrong totals. Answered 
 | `app/src/components/progress-summary.tsx` | **Create:** Show coverage, first/repeat accuracy, and category denominators without mastery claims. |
 | `app/src/components/tutor-panel.tsx` | **Create:** Open chat on request, load the saved thread, choose provider, display key/context and citations, and offer deep research. |
 | `app/src/components/research-panel.tsx` | **Create:** Show durable run state/progress, cancel, cited result, and unresolved evidence. |
-| `app/src/lib/scoring.test.ts` | **Create:** Test question 30, 69-item denominators, first/repeat responses, timed unanswered, and revision history. |
+| `app/src/lib/scoring.test.ts` | **Create:** Test annulled items, scoring denominators, first/repeat responses, timed unanswered, and revision history. |
 | `app/src/lib/timer.test.ts` | **Create:** Test expiry, reload pause, duplicate submission, and final-question transition. |
 | `app/tests/practice.spec.ts` | **Create:** Browser-check setup, reveal, resume, timed expiry, notes/saves, results, and agent downtime. |
 

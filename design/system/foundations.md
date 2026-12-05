@@ -21,7 +21,7 @@ The CertSafari colors provided for this redesign are coral `#D97959`, soft paper
 | Selection fill | `--coral-soft` | `#FBEFEB` | Chosen options and cards |
 | Error ink | `--red` | `#A8473E` | Error and urgent timer text |
 
-Correct-answer feedback uses `#EAF3EE` with `#39725B` text; error feedback uses `#FFF0EE`. Those are semantic status colors, not competing brand accents. Never rely on color alone to identify correct, incorrect, selected, timed, or annulled states. Keep the visible text labels.
+Correct-answer feedback uses `#EAF3EE` with `#39725B` text; error feedback uses `#FFF0EE`. Those are semantic status colors, not competing brand accents. Never rely on color alone to identify correct, incorrect, selected, or timed states. Keep the visible text labels.
 
 This is a light-only system. No dark palette has been approved or implemented.
 

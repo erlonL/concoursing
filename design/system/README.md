@@ -1,10 +1,10 @@
-# Caderno FGV design system
+# Concoursing design system
 
 **Status:** Adopted for the current local study app
 
 **Updated:** 2026-12-04
 
-**Visual reference:** CertSafari, adapted to one FGV exam and one learner
+**Visual reference:** CertSafari, adapted for personal concurso study; the MVP focuses on Analista de IA at TJ-RJ
 
 This system defines the app's visual language and study interactions. It is the baseline for new screens and for reviewing changes to existing screens.
 
@@ -18,7 +18,7 @@ The current CSS implementation is [`app/src/app/globals.css`](../../app/src/app/
 
 The interface is a calm exam-prep workspace: a paper-like background, charcoal text, coral actions, compact sans-serif hierarchy, and bordered cards. Pages prioritize questions, progress, and return paths over marketing or decoration.
 
-The reference site's lessons, community, email reminders, topic taxonomy, and readiness claims do not map to this fixed 70-question FGV bank. Do not add empty modules to mimic those screenshots. The app's terminology is **prova**, **questão**, **sessão**, **gabarito**, **cobertura**, and **precisão**.
+The reference site's lessons, community, email reminders, topic taxonomy, and readiness claims do not map to this initial 69-question practice bank. Do not add empty modules to mimic those screenshots. The app's terminology is **prova**, **questão**, **sessão**, **gabarito**, **cobertura**, and **precisão**.
 
 ## Authority and maintenance
 
