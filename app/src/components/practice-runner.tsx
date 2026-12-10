@@ -4,8 +4,10 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { QuestionCard } from "./question-card";
 import { QuestionTools } from "./question-tools";
+import { studyFetch } from "@/lib/study-api";
+import { resultsUrl } from "@/lib/paths";
 import type { Letter } from "@/lib/exam-public";
-import type { sessionView } from "@/lib/db/study-repository";
+import type { sessionView } from "@/lib/study-repository";
 
 type View = ReturnType<typeof sessionView>;
 
@@ -24,7 +26,7 @@ export function PracticeRunner({ initial }: { initial: View }) {
   }
 
   async function post(operation: string, payload: object): Promise<View & { url?: string }> {
-    const result = await fetch(`/api/study/sessions/${view.session.id}/${operation}`, {
+    const result = await studyFetch(`/api/study/sessions/${view.session.id}/${operation}`, {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
     });
     const data = await result.json();
@@ -32,7 +34,7 @@ export function PracticeRunner({ initial }: { initial: View }) {
     return data;
   }
   function adopt(next: View) {
-    if (next.session.state === "completed") { router.push(`/results/${next.session.id}`); return; }
+    if (next.session.state === "completed") { router.push(resultsUrl(next.session.id)); return; }
     setView(next);
     setSelected(next.response?.choice ?? null);
     setRemaining(next.session.remainingSeconds);
@@ -59,7 +61,7 @@ export function PracticeRunner({ initial }: { initial: View }) {
   async function finish() {
     if (busyRef.current) return;
     busyRef.current = true; setBusy(true); setError("");
-    try { const result = await post("finish", view.question ? { questionId: view.question.id, elapsedMilliseconds: elapsedNow() } : {}); router.push(result.url ?? `/results/${view.session.id}`); }
+    try { const result = await post("finish", view.question ? { questionId: view.question.id, elapsedMilliseconds: elapsedNow() } : {}); router.push(result.url ?? resultsUrl(view.session.id)); }
     catch (cause) { setError((cause as Error).message); busyRef.current = false; setBusy(false); }
   }
 
@@ -76,7 +78,7 @@ export function PracticeRunner({ initial }: { initial: View }) {
     function persist() {
       const elapsedMilliseconds = current();
       clock.current.lastSentMs = elapsedMilliseconds;
-      fetch(endpoint, {
+      studyFetch(endpoint, {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ questionId, elapsedMilliseconds }), keepalive: true,
       }).then((response) => { if (!response.ok && response.status !== 409) throw new Error(); })
@@ -91,9 +93,7 @@ export function PracticeRunner({ initial }: { initial: View }) {
     }, 250);
     const onVisibility = () => { if (document.visibilityState === "hidden") persist(); };
     const onPageHide = () => {
-      navigator.sendBeacon(endpoint, new Blob([
-        JSON.stringify({ questionId, elapsedMilliseconds: current() }),
-      ], { type: "application/json" }));
+      void studyFetch(endpoint, { method: "POST", body: JSON.stringify({ questionId, elapsedMilliseconds: current() }) });
     };
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("pagehide", onPageHide);

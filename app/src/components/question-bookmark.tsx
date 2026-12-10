@@ -1,5 +1,6 @@
 "use client";
 
+import { studyFetch } from "@/lib/study-api";
 import { useEffect, useState } from "react";
 
 export function QuestionBookmark({ questionId }: { questionId: string }) {
@@ -8,7 +9,7 @@ export function QuestionBookmark({ questionId }: { questionId: string }) {
   const [error, setError] = useState("");
   useEffect(() => {
     let live = true;
-    fetch(`/api/study/saved/${questionId}`)
+    studyFetch(`/api/study/saved/${questionId}`)
       .then(async (response) => { if (!response.ok) throw new Error(); return response.json(); })
       .then((data) => { if (live) { setSaved(Boolean(data.saved)); setBusy(false); } })
       .catch(() => { if (live) { setError("Não foi possível carregar o marcador."); setBusy(false); } });
@@ -17,7 +18,7 @@ export function QuestionBookmark({ questionId }: { questionId: string }) {
   async function toggle() {
     setBusy(true); setError("");
     try {
-      const response = await fetch(`/api/study/saved/${questionId}`, { method: saved ? "DELETE" : "POST", headers: { "Content-Type": "application/json" }, body: saved ? undefined : "{}" });
+      const response = await studyFetch(`/api/study/saved/${questionId}`, { method: saved ? "DELETE" : "POST", headers: { "Content-Type": "application/json" }, body: saved ? undefined : "{}" });
       if (!response.ok) throw new Error();
       setSaved(!saved);
     } catch { setError("Não foi possível atualizar o marcador."); }

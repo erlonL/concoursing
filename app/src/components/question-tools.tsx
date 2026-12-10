@@ -1,5 +1,6 @@
 "use client";
 
+import { studyFetch } from "@/lib/study-api";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 export function QuestionTools({ questionId, sessionId }: { questionId: string; sessionId: string }) {
@@ -19,7 +20,7 @@ export function QuestionTools({ questionId, sessionId }: { questionId: string; s
 
   useEffect(() => {
     let live = true;
-    fetch(endpoint)
+    studyFetch(endpoint)
       .then(async (response) => { if (!response.ok) throw new Error(); return response.json(); })
       .then((data) => { if (live) { latest.current = saved.current = data.body; setNote(data.body); setLoading(false); } })
       .catch(() => { if (live) setStatus("load-error"); });
@@ -32,7 +33,7 @@ export function QuestionTools({ questionId, sessionId }: { questionId: string; s
     setStatus("saving");
     chain.current = chain.current.then(async () => {
       try {
-        const response = await fetch(endpoint, { method: "PUT", keepalive, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ body }) });
+        const response = await studyFetch(endpoint, { method: "PUT", keepalive, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ body }) });
         if (!response.ok) throw new Error();
         saved.current = body;
         if (latest.current === body) {
@@ -49,7 +50,7 @@ export function QuestionTools({ questionId, sessionId }: { questionId: string; s
     clearTimeout(timer.current);
     clearTimeout(hideTimer.current);
     if (latest.current !== saved.current) {
-      void fetch(endpoint, { method: "PUT", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ body: latest.current }) }).catch(() => {});
+      void studyFetch(endpoint, { method: "PUT", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ body: latest.current }) }).catch(() => {});
     }
   }, [endpoint]);
 

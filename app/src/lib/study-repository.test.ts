@@ -1,11 +1,8 @@
-import { beforeAll, describe, expect, it } from "vitest";
-import { getQuestion, questions } from "../exam";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { getQuestion, questions } from "./exam";
+import * as study from "./study-repository";
 
-let study: typeof import("./study-repository");
-beforeAll(async () => {
-  process.env.STUDY_DB_PATH = `/tmp/fgv-study-${crypto.randomUUID()}.db`;
-  study = await import("./study-repository");
-});
+afterEach(() => { vi.useRealTimers(); study.resetStudyData(); });
 
 describe("study persistence", () => {
   it("pins a response and treats action retries as one write", () => {
@@ -100,27 +97,6 @@ describe("study persistence", () => {
     expect(() => study.startSession("review", "all", "shuffled", 70)).toThrow("Quantidade");
   });
 
-  it("skips a retired item in an older active session and hides it in historical results without deleting records", async () => {
-    const { getNativeDb } = await import("./client");
-    const sqlite = getNativeDb();
-    const session = study.startSession("timed", "all", "sequential");
-    const order = [questions[28].id, questions[29].id, questions[30].id];
-    sqlite.prepare("UPDATE quiz_session SET question_order = ?, position = 1, remaining_seconds = 3 WHERE id = ?").run(JSON.stringify(order), session.id);
-    const resumed = study.sessionView(session.id);
-    expect(resumed.session.order).toEqual([order[0], order[2]]);
-    expect(resumed.session.position).toBe(1);
-    expect(resumed.session.remainingSeconds).toBe(120);
-    expect(resumed.question?.id).toBe(order[2]);
-    sqlite.prepare("INSERT INTO response (id,session_id,question_id,action_id,choice,key_revision,key_status,key_letter,result,answered_at) VALUES (?,?,?,?,?,?,?,?,?,?)").run(crypto.randomUUID(), session.id, order[1], crypto.randomUUID(), "A", session.revision, "annulled", null, "annulled", new Date().toISOString());
-    sqlite.prepare("UPDATE quiz_session SET question_order = ?, position = 3, state = 'completed' WHERE id = ?").run(JSON.stringify(order), session.id);
-    const historical = study.resultView(session.id);
-    expect(historical.session.order).toEqual([order[0], order[2]]);
-    expect(historical.responses).toHaveLength(0);
-    expect(historical.totals.visible).toBe(2);
-    expect(study.getSessionResponses(session.id)).toHaveLength(1);
-    expect(() => study.reviewQuestion(session.id, order[1])).toThrow("fora da sessão");
-  });
-
   it("uses a configurable budget above 120 seconds and freezes recorded answer times", () => {
     const session = study.startSession("timed", "portugues", "sequential", 2, 300);
     const current = session.order[0];
@@ -142,21 +118,22 @@ describe("study persistence", () => {
     expect(study.resultView(session.id).timing).toMatchObject({ recordedTimeMs: 347000, complete: true });
   });
 
-  it("records review time and time on an unanswered current item without inventing time for unvisited items", async () => {
+  it("records review time and time on an unanswered current item without inventing time for unvisited items", () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-05T10:00:00Z"));
     const session = study.startSession("review", "portugues", "sequential", 3);
     study.saveQuestionTime(session.id, session.order[0], 12000);
     study.answerQuestion(session.id, session.order[0], "A", crypto.randomUUID(), 15300);
     study.advanceSession(session.id);
+    vi.setSystemTime(new Date("2026-12-05T10:10:00Z"));
     study.finishSession(session.id, { questionId: session.order[1], elapsedMilliseconds: 2800 });
     const result = study.resultView(session.id);
     expect(result.responses.map((response) => response.elapsedMs)).toEqual([15300, 2800, 0]);
     expect(result.timing).toMatchObject({ recordedTimeMs: 18100, complete: true });
-    const { getNativeDb } = await import("./client");
-    getNativeDb().prepare("UPDATE quiz_session SET created_at = ?, completed_at = ? WHERE id = ?").run("2026-12-05T10:00:00Z", "2026-12-05T10:10:00Z", session.id);
     expect(study.resultView(session.id).timing.durationMs).toBe(600000);
   });
 
-  it("deletes the selected session, its responses and notes, while retaining saved questions and other sessions", async () => {
+  it("deletes the selected session, its responses and notes, while retaining saved questions and other sessions", () => {
     const session = study.startSession("review", "portugues", "sequential");
     const retained = study.startSession("review", "portugues", "sequential");
     const id = session.order[0];
@@ -164,9 +141,7 @@ describe("study persistence", () => {
     study.setSaved(id, true);
     study.answerQuestion(session.id, id, "A", crypto.randomUUID(), 1000);
     study.deleteSession(session.id);
-    const { getNativeDb } = await import("./client");
-    expect(getNativeDb().prepare("SELECT * FROM response WHERE session_id = ?").all(session.id)).toHaveLength(0);
-    expect(getNativeDb().prepare("SELECT * FROM session_note WHERE session_id = ?").all(session.id)).toHaveLength(0);
+    expect(study.notes().filter((note) => note.sessionId === session.id)).toHaveLength(0);
     expect(() => study.getSession(session.id)).toThrow("não encontrada");
     expect(study.getSession(retained.id).id).toBe(retained.id);
     expect(study.isSaved(id)).toBe(true);

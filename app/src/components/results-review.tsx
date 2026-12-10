@@ -2,9 +2,11 @@
 
 import { flushSync } from "react-dom";
 import { useId, useRef, useState } from "react";
-import { formatDuration } from "@/lib/timer";
+import { studyFetch } from "@/lib/study-api";
+import { reviewUrl } from "@/lib/paths";
+import Link from "next/link";
 import { QuestionCard } from "./question-card";
-import type { reviewQuestion } from "@/lib/db/study-repository";
+import type { reviewQuestion } from "@/lib/study-repository";
 
 export type ReviewRow = { id: string; label: string; outcome: string; choice: string; answer: string; time: string; hasNote: boolean };
 type Review = ReturnType<typeof reviewQuestion>;
@@ -57,7 +59,7 @@ export function ResultsReview({ sessionId, rows }: { sessionId: string; rows: Re
     setCurrent(row); setReview(null); setError("");
     const reveal = () => { if (!controller.signal.aborted && !dialog.current?.open) dialog.current?.showModal(); };
     try {
-      const response = await fetch(`/api/study/sessions/${sessionId}/review/${row.id}`, { signal: controller.signal });
+      const response = await studyFetch(`/api/study/sessions/${sessionId}/review/${row.id}`, { signal: controller.signal });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "Não foi possível carregar a revisão.");
       if (!controller.signal.aborted) { flushSync(() => setReview(data)); reveal(); }
@@ -69,10 +71,10 @@ export function ResultsReview({ sessionId, rows }: { sessionId: string; rows: Re
 
   return <>
     <div className="result-list">{rows.map((row) => <div key={row.id} className="result-row">
-      <a href={`/review/${sessionId}/${row.id}`} className="result-question-link" aria-haspopup="dialog" onClick={(event) => {
+      <Link href={reviewUrl(sessionId, row.id)} className="result-question-link" aria-haspopup="dialog" onClick={(event) => {
         if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault(); void open(row);
-      }}><span className="result-label">{row.label}</span><span className="result-time">Tempo: {row.time}</span></a>
+      }}><span className="result-label">{row.label}</span><span className="result-time">Tempo: {row.time}</span></Link>
       <NoteIndicator has={row.hasNote} />
       <OutcomeIcon outcome={row.outcome} />
     </div>)}</div>
@@ -83,7 +85,7 @@ export function ResultsReview({ sessionId, rows }: { sessionId: string; rows: Re
           <QuestionCard question={review.question} selected={choiceShown ? review.choice : null} showKey={shown} />
           {review.note && <section className="review-note"><h3>Anotação desta sessão</h3>{choiceShown ? <p className="note-body note-revealed">{review.note}</p> : <div className="note-redacted" title="Mostre sua resposta para ver a anotação"><span className="sr-only">Anotação oculta</span><span className="note-bar" aria-hidden="true" /><span className="note-bar" aria-hidden="true" /><span className="note-bar" aria-hidden="true" /></div>}</section>}
         </> : <p role="status">Carregando questão…</p>}
-        {current && <div className="actions"><a className="text-link" href={`/review/${sessionId}/${current.id}`}>Revisar →</a></div>}
+        {current && <div className="actions"><Link className="text-link" href={reviewUrl(sessionId, current.id)}>Revisar →</Link></div>}
       </div>
     </dialog>
   </>;

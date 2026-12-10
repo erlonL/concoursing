@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { studyFetch } from "@/lib/study-api";
+import { practiceUrl, resultsUrl } from "@/lib/paths";
 import { PracticeLauncher } from "./practice-launcher";
 import { categoryLabel } from "@/lib/exam-public";
 import type { CategoryFilter } from "@/lib/exam-public";
-import styles from "@/app/results/[sessionId]/page.module.css";
+import styles from "@/app/results/page.module.css";
 
 export type HistoryEntry = { id: string; title: string; categoryName: string; modeLabel: string; dateLabel: string; active: boolean; mode: string; category: CategoryFilter; createdAt: string; questionCount: number; score: { correct: number; total: number } | null };
 type Sort = "date-desc" | "date-asc" | "questions-desc" | "questions-asc" | "correct-desc" | "correct-asc";
@@ -17,7 +18,6 @@ export function HistoryList({ entries }: { entries: HistoryEntry[] }) {
   const [error, setError] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
-  const router = useRouter();
   const [mode, setMode] = useState("all");
   const [category, setCategory] = useState("all");
   const [sort, setSort] = useState<Sort>("date-desc");
@@ -40,11 +40,11 @@ export function HistoryList({ entries }: { entries: HistoryEntry[] }) {
     if (!action || busy) return;
     setBusy(true); setError("");
     try {
-      const response = await fetch(`/api/study/sessions/${action.item.id}${action.kind === "finish" ? "/finish" : ""}`, { method: action.kind === "finish" ? "POST" : "DELETE", headers: { "Content-Type": "application/json" }, body: action.kind === "finish" ? "{}" : undefined });
+      const response = await studyFetch(`/api/study/sessions/${action.item.id}${action.kind === "finish" ? "/finish" : ""}`, { method: action.kind === "finish" ? "POST" : "DELETE", headers: { "Content-Type": "application/json" }, body: action.kind === "finish" ? "{}" : undefined });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "Não foi possível atualizar a sessão.");
       setItems((prior) => action.kind === "delete" ? prior.filter((item) => item.id !== action.item.id) : prior.map((item) => item.id === action.item.id ? { ...item, active: false } : item));
-      dialog.current?.close(); router.refresh();
+      dialog.current?.close();
     } catch (cause) { setError((cause as Error).message); }
     finally { setBusy(false); }
   }
@@ -56,7 +56,7 @@ export function HistoryList({ entries }: { entries: HistoryEntry[] }) {
         <label>Ordenar por<select value={sort} onChange={(e) => setSort(e.target.value as Sort)}><option value="date-desc">Data (mais recente)</option><option value="date-asc">Data (mais antiga)</option><option value="questions-desc">Questões (mais)</option><option value="questions-asc">Questões (menos)</option><option value="correct-desc">Acertos (mais)</option><option value="correct-asc">Acertos (menos)</option></select></label>
       </div>
       {visible.length === 0 ? <div className="empty">Nenhuma sessão corresponde aos filtros.</div> : <div className="history-list">{visible.map((item) => <article key={item.id} className="history-row history-entry">
-      <Link className="history-session-link" href={item.active ? `/practice/${item.id}` : `/results/${item.id}`}><div><div className="history-heading"><strong>{item.title}</strong><small className="history-meta">
+      <Link className="history-session-link" href={item.active ? practiceUrl(item.id) : resultsUrl(item.id)}><div><div className="history-heading"><strong>{item.title}</strong><small className="history-meta">
         <span className="history-date" title="Data"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>{item.dateLabel}</span>
         <span className="history-icon" title={item.modeLabel} aria-label={item.modeLabel} role="img">{item.mode === "review" ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg> : <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>}</span>
         <span className="history-count" title={`${item.questionCount} questões`} aria-label={`${item.questionCount} questões`} role="img">{item.questionCount}</span>

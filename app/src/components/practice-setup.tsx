@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { studyFetch } from "@/lib/study-api";
 import { categoryLabel, questionCounts, type CategoryFilter } from "@/lib/exam-public";
 
 function countPresets(max: number): number[] {
@@ -13,7 +14,7 @@ export function PracticeSetup() {
   const router = useRouter();
   const [category, setCategory] = useState<CategoryFilter>("all");
   const [mode, setMode] = useState<"review" | "timed">("review");
-  const [ordering, setOrdering] = useState<"sequential" | "shuffled">("sequential");
+  const [ordering] = useState<"sequential" | "shuffled">("sequential");
   const [secondsPerQuestion, setSecondsPerQuestion] = useState(120);
   const [count, setCount] = useState(questionCounts.all);
   const available = questionCounts[category];
@@ -25,7 +26,7 @@ export function PracticeSetup() {
   async function submit(event: React.FormEvent) {
     event.preventDefault(); setBusy(true); setError("");
     try {
-      const response = await fetch("/api/study/sessions", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ category, mode, ordering, count, secondsPerQuestion }) });
+      const response = await studyFetch("/api/study/sessions", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ category, mode, ordering, count, secondsPerQuestion }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? "Não foi possível iniciar a sessão");
       router.push(result.url);

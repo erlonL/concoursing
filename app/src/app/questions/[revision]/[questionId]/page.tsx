@@ -1,8 +1,11 @@
 import { notFound } from "next/navigation";
 import { QuestionCard } from "@/components/question-card";
-import { getQuestion, isPracticeQuestion, revision } from "@/lib/exam";
+import { getQuestion, isPracticeQuestion, questions, revision } from "@/lib/exam";
 
-export const dynamic = "force-dynamic";
+export const dynamicParams = false;
+export function generateStaticParams() {
+  return questions.filter((q) => isPracticeQuestion(q.id)).map((q) => ({ revision, questionId: q.id }));
+}
 export default async function QuestionPage({ params }: { params: Promise<{ revision: string; questionId: string }> }) {
   const { revision: requestedRevision, questionId } = await params;
   if (requestedRevision !== revision) notFound();

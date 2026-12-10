@@ -1,7 +1,10 @@
-import styles from './page.module.css';
+"use client";
+
+import styles from "./page.module.css";
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { StudyError, history, resultView, displayLetter, getNote } from "@/lib/db/study-repository";
+import { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
+import { history, resultView, displayLetter, getNote } from "@/lib/study-repository";
 import { categoryLabel, examLabel, getQuestion } from "@/lib/exam";
 import { formatDuration } from "@/lib/timer";
 import { ResultsReview } from "@/components/results-review";
@@ -9,20 +12,22 @@ import { ResizableMetrics } from "@/components/resizable-metrics";
 import { TimeChart } from "@/components/time-chart";
 import { HistoryBreadcrumb } from "@/components/historyBreadcrumb";
 import { PracticeLauncher } from "@/components/practice-launcher";
+import { useClientValue } from "@/lib/use-client-value";
 
-export const dynamic = "force-dynamic";
-export default async function ResultsPage({ params }: { params: Promise<{ sessionId: string }> }) {
-  const { sessionId } = await params;
-  let data: ReturnType<typeof resultView>;
-  try { data = resultView(sessionId); }
-  catch (error) { if (error instanceof StudyError && error.status === 404) notFound(); throw error; }
-  const { session, totals, responses, timing } = data;
+function Results() {
+  const sessionId = useSearchParams().get("id") ?? "";
+  const data = useClientValue(() => {
+    try { return { ...resultView(sessionId), sessions: history() }; } catch { return null; }
+  }, [sessionId]);
+  if (data === undefined) return <p className="muted" role="status">Carregando…</p>;
+  if (data === null) return <div className="narrow-page"><h1>Resultado não encontrado</h1><p className="intro">A sessão pode estar em andamento, ter sido excluída ou estar salva em outro navegador.</p><div className="actions"><Link className="button secondary" href="/history">Ver histórico</Link></div></div>;
+  const { session, totals, responses, timing, sessions } = data;
   const scoreTier = totals.correct === 0 ? styles.tierZero
     : totals.correct === totals.answeredScorable ? styles.tierPerfect
     : totals.correct * 2 <= totals.answeredScorable ? styles.tierLow : "";
   const dayKey = (iso: string) => new Date(iso).toLocaleDateString("pt-BR");
   const sessionDay = dayKey(session.createdAt);
-  const sessionNumber = Math.max(1, history().filter((s) => dayKey(s.createdAt) === sessionDay && s.createdAt <= session.createdAt).length);
+  const sessionNumber = Math.max(1, sessions.filter((s) => dayKey(s.createdAt) === sessionDay && s.createdAt <= session.createdAt).length);
   const sessionDate = new Date(session.createdAt).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "2-digit" });
   const modeLabel = session.mode === "review" ? "Revisão" : "Cronometrado";
   const byId = new Map(responses.map((r) => [r.questionId, r]));
@@ -40,3 +45,4 @@ export default async function ResultsPage({ params }: { params: Promise<{ sessio
     })} /><div className="actions"><PracticeLauncher label="Nova sessão" className="button primary" /><Link className="button secondary" href="/history">Ver histórico</Link></div>
   </div>;
 }
+export default function ResultsPage() { return <Suspense fallback={null}><Results /></Suspense>; }

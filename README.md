@@ -51,11 +51,14 @@ Tenha **Node.js 22.13 ou superior** e **npm 11** instalados. Na pasta do projeto
 ```sh
 cd app
 npx npm@11 ci
-npm run db:migrate
 npm run dev
 ```
 
-Abra **[127.0.0.1:3001](http://127.0.0.1:3001)** no navegador. O banco SQLite é criado em `app/data/study.db`; suas sessões, respostas e notas ficam neste computador.
+Abra **[127.0.0.1:3001](http://127.0.0.1:3001)** no navegador. Suas sessões, respostas, questões salvas e notas ficam no `localStorage` do navegador; não há servidor nem banco de dados.
+
+### Publicação no GitHub Pages
+
+O site é exportado como arquivos estáticos (`npm run build` gera `app/out/`). O workflow `.github/workflows/deploy-pages.yml` publica a cada push na `main`; em *Settings → Pages*, escolha **Source: GitHub Actions**. Como os dados ficam no navegador, o progresso não é compartilhado entre dispositivos.
 
 Para configuração, testes e backup, consulte o [guia de desenvolvimento](docs/desenvolvimento.md).
 
@@ -63,7 +66,7 @@ Para configuração, testes e backup, consulte o [guia de desenvolvimento](docs/
 
 O Concoursing está na fase de validação do MVP para uso pessoal e local. A interface já inclui prática, revisão, histórico, questões salvas, notas e acompanhamento de progresso. Os fluxos principais passaram por verificações de navegador; a aceitação final da experiência e dos requisitos ainda está pendente.
 
-A seleção de outros concursos e o tutor com IA fazem parte dos próximos passos. O estudo atual funciona sem serviço de IA. A escolha do driver SQLite também precisa ser concluída antes de uma versão compartilhada.
+A seleção de outros concursos e o tutor com IA fazem parte dos próximos passos. O estudo atual funciona sem serviço de IA.
 
 ## Explore o projeto
 
