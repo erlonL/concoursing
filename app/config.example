@@ -1,0 +1,5 @@
+# Copy to a local configuration file for the study app.
+STUDY_DB_PATH=./data/study.db
+# Reserved for the later FastAPI slice; never prefix secrets with NEXT_PUBLIC_.
+AGENT_BASE_URL=http://127.0.0.1:8000
+AGENT_SERVICE_SECRET=

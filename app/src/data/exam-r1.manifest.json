@@ -1,0 +1,40 @@
+{
+  "title": "FGV TJ-RJ Analista Judiciário – IA, tipo 1",
+  "revision": "tjrj-analista-ia-t1-2026-r1",
+  "auditDate": "2026-12-04",
+  "questionCount": 70,
+  "scorableCount": 69,
+  "annulledQuestions": [
+    30
+  ],
+  "categoryCounts": {
+    "portugues": 20,
+    "legislacao-etica": 10,
+    "especificos": 40
+  },
+  "sources": {
+    "examPdf": {
+      "path": "data/fgv/analista-judiciario-tecnologia-da-informacao-analista-de-inteligencia-artificial-ns-a15-analistaia-tipo-1.pdf",
+      "sha256": "3fc3e95c42c8ee2b17a12359434af7feb23e1bd4debd01ba6029545cd1d9f023"
+    },
+    "extraction": {
+      "path": "data/fgv/output/analistaia-tipo-1.json",
+      "sha256": "6bf7b50cd2f55b83e5d05324dd346eb64b72d5df5f1231961ce1a54b44efbe1f"
+    },
+    "savedKeyText": {
+      "path": "data/fgv/gabarito-fgv-inteligencia-artificial.txt",
+      "sha256": "08777f2159ca0fbc5a6cbbb96209ce9b95d0efd84f86ccde3d923382485b2ebe"
+    },
+    "savedKeyImage": {
+      "path": "data/fgv/gabarito-fgv-inteligencia-artificial.png",
+      "sha256": "34378bd394624bbedc1f2234a9a81ccacf39ad38a75ebe09b994876b0980a2dc"
+    },
+    "fgvDefinitiveKey": {
+      "url": "https://conhecimento.fgv.br/sites/default/files/concursos/tjrj-analista-gabarito-definitivo.pdf",
+      "page": 16,
+      "table": "Analista Judiciário - Analista de Inteligência Artificial (TI) - 1 - Turno Tarde",
+      "annulmentLegend": "* Questão anulada"
+    }
+  },
+  "bankSha256": "ce063840bf9b61c2cff47c3ce7b90af4123e772132c5a86df213550e1db28a4e"
+}
