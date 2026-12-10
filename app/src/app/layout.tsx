@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Concoursing | Estudos para concursos
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return <html lang="pt-BR"><body>
-    <header className="site-header"><div className="container header-inner"><Link href="/" className="brand"><span className="brand-icon" aria-hidden="true">▤</span><span><strong>Concoursing</strong></span></Link>
+    <header className="site-header"><div className="container header-inner"><Link href="/" className="brand"><span className="brand-icon" aria-hidden="true">▤</span><span><strong>Concursando</strong></span></Link>
       <nav aria-label="Navegação principal"><Link href="/">Início</Link><Link href="/#pratica">Praticar</Link><Link href="/history">Histórico</Link><Link href="/saved">Salvas</Link><Link href="/notes">Notas</Link></nav></div></header>
     <main id="main" className="container main-content">{children}</main>
     <footer className="site-footer"></footer>

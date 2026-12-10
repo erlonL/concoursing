@@ -5,5 +5,12 @@ import { HistoryList } from "@/components/history-list";
 export const dynamic = "force-dynamic";
 export default function HistoryPage() {
   const sessions = history();
-  return <div className="narrow-page"><h1>Histórico</h1><HistoryList entries={sessions.map((session) => ({ id: session.id, title: categoryLabel(session.category), active: session.state === "active", details: `${session.mode === "review" ? "Revisão" : `Cronometrado · ${session.secondsPerQuestion} s/questão`} · ${session.order.length} questões · ${new Date(session.createdAt).toLocaleDateString("pt-BR")}` }))} /></div>;
+  const dayOf = (session: { createdAt: string }) => new Date(session.createdAt).toLocaleDateString("pt-BR");
+  const dayNumber = new Map<string, number>();
+  const counters = new Map<string, number>();
+  [...sessions].sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt)).forEach((session) => {
+    const next = (counters.get(dayOf(session)) ?? 0) + 1;
+    counters.set(dayOf(session), next); dayNumber.set(session.id, next);
+  });
+  return <div className="narrow-page"><h1>Histórico</h1><HistoryList entries={sessions.map((session) => ({ id: session.id, title: `Sessão ${dayNumber.get(session.id)}`, categoryName: categoryLabel(session.category), mode: session.mode, category: session.category, createdAt: session.createdAt, questionCount: session.order.length, active: session.state === "active", modeLabel: session.mode === "review" ? "Revisão" : `Cronometrado · ${session.secondsPerQuestion} s/questão`, dateLabel: new Date(session.createdAt).toLocaleDateString("pt-BR") }))} /></div>;
 }

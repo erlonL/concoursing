@@ -2,10 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { PracticeLauncher } from "./practice-launcher";
+import { categoryLabel } from "@/lib/exam-public";
+import type { CategoryFilter } from "@/lib/exam-public";
 
-export type HistoryEntry = { id: string; title: string; details: string; active: boolean };
+export type HistoryEntry = { id: string; title: string; categoryName: string; modeLabel: string; dateLabel: string; active: boolean; mode: string; category: CategoryFilter; createdAt: string; questionCount: number };
+type Sort = "date-desc" | "date-asc" | "questions-desc" | "questions-asc";
 export function HistoryList({ entries }: { entries: HistoryEntry[] }) {
   const [items, setItems] = useState(entries);
   const [action, setAction] = useState<{ item: HistoryEntry; kind: "finish" | "delete" } | null>(null);
@@ -14,6 +17,12 @@ export function HistoryList({ entries }: { entries: HistoryEntry[] }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const router = useRouter();
+  const [mode, setMode] = useState("all");
+  const [category, setCategory] = useState("all");
+  const [sort, setSort] = useState<Sort>("date-desc");
+  const visible = useMemo(() => items
+    .filter((item) => (mode === "all" || item.mode === mode) && (category === "all" || item.category === category))
+    .sort((a, b) => sort.startsWith("date") ? (Date.parse(a.createdAt) - Date.parse(b.createdAt)) * (sort === "date-asc" ? 1 : -1) : (a.questionCount - b.questionCount) * (sort === "questions-asc" ? 1 : -1)), [items, mode, category, sort]);
   useEffect(() => setItems(entries), [entries]);
   function choose(item: HistoryEntry, kind: "finish" | "delete") {
     setAction({ item, kind }); setError(""); dialog.current?.showModal();
@@ -31,12 +40,22 @@ export function HistoryList({ entries }: { entries: HistoryEntry[] }) {
     finally { setBusy(false); }
   }
   return <>
-    {items.length === 0 ? <div className="empty">Você ainda não tem sessões no histórico. <PracticeLauncher label="Começar agora" className="text-link text-button" /></div> : <div className="history-list">{items.map((item) => <article key={item.id} className="history-row history-entry">
-      <Link className="history-session-link" href={item.active ? `/practice/${item.id}` : `/results/${item.id}`}><div><strong>{item.title}</strong><small>{item.details}</small></div><span>{item.active ? "Retomar →" : "Resultado →"}</span></Link>
+    {items.length === 0 ? <div className="empty">Você ainda não tem sessões no histórico. <PracticeLauncher label="Começar agora" className="text-link text-button" /></div> : <>
+      <div className="history-filters">
+        <label>Tipo<select value={mode} onChange={(e) => setMode(e.target.value)}><option value="all">Todos</option><option value="review">Revisão</option><option value="timed">Cronometrado</option></select></label>
+        <label>Categoria<select value={category} onChange={(e) => setCategory(e.target.value)}><option value="all">Todas</option>{(["portugues", "legislacao-etica", "especificos"] as const).map((c) => <option key={c} value={c}>{categoryLabel(c)}</option>)}</select></label>
+        <label>Ordenar por<select value={sort} onChange={(e) => setSort(e.target.value as Sort)}><option value="date-desc">Data (mais recente)</option><option value="date-asc">Data (mais antiga)</option><option value="questions-desc">Questões (mais)</option><option value="questions-asc">Questões (menos)</option></select></label>
+      </div>
+      {visible.length === 0 ? <div className="empty">Nenhuma sessão corresponde aos filtros.</div> : <div className="history-list">{visible.map((item) => <article key={item.id} className="history-row history-entry">
+      <Link className="history-session-link" href={item.active ? `/practice/${item.id}` : `/results/${item.id}`}><div><div className="history-heading"><strong>{item.title}</strong><small className="history-meta">
+        <span className="history-date" title="Data"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>{item.dateLabel}</span>
+        <span className="history-icon" title={item.modeLabel} aria-label={item.modeLabel} role="img">{item.mode === "review" ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg> : <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>}</span>
+        <span className="history-count" title={`${item.questionCount} questões`} aria-label={`${item.questionCount} questões`} role="img">{item.questionCount}</span>
+      </small></div><small className="history-category">{item.categoryName}</small></div><span>{item.active ? "Retomar →" : "Resultado →"}</span></Link>
       <div className="history-actions">{item.active && <button className="text-button" onClick={() => choose(item, "finish")}>Encerrar sessão</button>}</div>
-    </article>)}</div>}
+    </article>)}</div>}</>}
     <dialog ref={dialog} className="setup-dialog" aria-labelledby={titleId} onClose={() => { setAction(null); setError(""); }} onCancel={(event) => { if (busy) event.preventDefault(); }} onClick={(event) => { if (!busy && event.target === dialog.current) dialog.current.close(); }}>
-      <div className="setup-dialog-inner"><h2 id={titleId}>{action?.kind === "delete" ? "Excluir sessão?" : "Encerrar sessão?"}</h2><p>{action?.item.title}</p><p>{action?.kind === "delete" ? "A sessão, suas respostas e anotações serão excluídas. As questões salvas permanecem." : "As questões que você não respondeu ficarão sem resposta. A sessão continuará no histórico para consultar o resultado."}</p>
+      <div className="setup-dialog-inner"><h2 id={titleId}>{action?.kind === "delete" ? "Excluir sessão?" : "Encerrar sessão?"}</h2><p>{action?.item.title} · {action?.item.categoryName}</p><p>{action?.kind === "delete" ? "A sessão, suas respostas e anotações serão excluídas. As questões salvas permanecem." : "As questões que você não respondeu ficarão sem resposta. A sessão continuará no histórico para consultar o resultado."}</p>
         {error && <p className="error" role="alert">{error}</p>}
         <div className="actions"><button className="button secondary" disabled={busy} onClick={() => dialog.current?.close()}>Cancelar</button><button className="button primary" disabled={busy} onClick={() => void confirm()}>{busy ? "Salvando…" : action?.kind === "delete" ? "Excluir sessão" : "Encerrar sessão"}</button></div>
       </div>
