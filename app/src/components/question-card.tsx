@@ -27,12 +27,18 @@ export function QuestionCard({ question, selected, onSelect, showKey = false, di
     <p className="question-stem"><MarkedText value={question.stem} marks={question.marks.stem} /></p>
     <fieldset className="options" disabled={disabled || !onSelect}>
       <legend className="sr-only">Alternativas</legend>
-      {letters.map((letter) => <label key={letter} className={`option ${selected === letter ? "selected" : ""} ${showKey && question.key === letter ? "keyed" : ""}`}>
-        <input type="radio" name={`q-${question.id}`} value={letter} checked={selected === letter} onChange={onSelect ? () => onSelect(letter) : undefined} readOnly={!onSelect} />
-        <span className="option-letter">{letter}</span>
-        <span><MarkedText value={question.options[letter]} marks={question.marks[letter]} /></span>
-      </label>)}
+      {letters.map((letter) => {
+        const scored = showKey && question.keyStatus === "scored";
+        const isKey = scored && question.key === letter;
+        const isWrong = scored && selected === letter && !isKey;
+        const tag = isKey ? (selected === letter ? "✓ Sua resposta · Gabarito" : "✓ Gabarito") : isWrong ? "✗ Sua resposta" : null;
+        return <label key={letter} className={`option ${selected === letter ? "selected" : ""} ${showKey && question.key === letter ? "keyed" : ""} ${isWrong ? "wrong" : ""}`}>
+          <input type="radio" name={`q-${question.id}`} value={letter} checked={selected === letter} onChange={onSelect ? () => onSelect(letter) : undefined} readOnly={!onSelect} />
+          <span className="option-letter">{letter}</span>
+          <span className="option-text"><MarkedText value={question.options[letter]} marks={question.marks[letter]} /></span>
+          {tag && <span className={`option-tag ${isWrong ? "wrong" : "keyed"}`}>{tag}</span>}
+        </label>;
+      })}
     </fieldset>
-    {showKey && question.keyStatus === "scored" && <p className="key-line">Resposta correta: <strong>{question.key}</strong></p>}
   </article>;
 }

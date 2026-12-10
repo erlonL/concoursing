@@ -272,6 +272,12 @@ export function deleteSession(id: string): void {
   });
 }
 
+export function sessionScore(session: Session): { correct: number; total: number } | null {
+  if (session.state !== "completed") return null;
+  const totals = sessionTotals(session.order, findResponses(session.id).filter((r) => session.order.includes(r.questionId)));
+  return { correct: totals.correct, total: totals.answeredScorable };
+}
+
 export function history(): Session[] {
   return (getNativeDb().prepare("SELECT * FROM quiz_session ORDER BY updated_at DESC LIMIT 100").all() as SessionRow[]).map(sessionFromRow);
 }

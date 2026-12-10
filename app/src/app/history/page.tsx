@@ -1,4 +1,4 @@
-import { history } from "@/lib/db/study-repository";
+import { history, sessionScore } from "@/lib/db/study-repository";
 import { categoryLabel } from "@/lib/exam";
 import { HistoryList } from "@/components/history-list";
 
@@ -12,5 +12,5 @@ export default function HistoryPage() {
     const next = (counters.get(dayOf(session)) ?? 0) + 1;
     counters.set(dayOf(session), next); dayNumber.set(session.id, next);
   });
-  return <div className="narrow-page"><h1>Histórico</h1><HistoryList entries={sessions.map((session) => ({ id: session.id, title: `Sessão ${dayNumber.get(session.id)}`, categoryName: categoryLabel(session.category), mode: session.mode, category: session.category, createdAt: session.createdAt, questionCount: session.order.length, active: session.state === "active", modeLabel: session.mode === "review" ? "Revisão" : `Cronometrado · ${session.secondsPerQuestion} s/questão`, dateLabel: new Date(session.createdAt).toLocaleDateString("pt-BR") }))} /></div>;
+  return <div className="narrow-page"><h1>Histórico</h1><HistoryList entries={sessions.map((session) => ({ id: session.id, title: `Sessão ${dayNumber.get(session.id)}`, categoryName: categoryLabel(session.category), mode: session.mode, category: session.category, createdAt: session.createdAt, questionCount: session.order.length, score: sessionScore(session), active: session.state === "active", modeLabel: session.mode === "review" ? "Revisão" : `Cronometrado · ${session.secondsPerQuestion} s/questão`, dateLabel: new Date(session.createdAt).toLocaleDateString("pt-BR") }))} /></div>;
 }

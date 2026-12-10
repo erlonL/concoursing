@@ -115,19 +115,23 @@ export function PracticeRunner({ initial }: { initial: View }) {
   const answerTone = view.session.mode === "timed"
     ? "neutral"
     : view.response?.result === "correct" ? "success" : "error";
-  return <div className="runner-layout">
-    <div>
-      <div className="runner-top"><div><span className="eyebrow">{view.session.mode === "review" ? "Modo revisão" : "Modo cronometrado"}</span><h1>{view.categoryLabel}</h1><p>Questão {view.session.position + 1} de {view.session.order.length} · {view.answeredCount} respondidas</p></div>
+  return <div>
+      <div className="runner-top"><div><span className="eyebrow">{view.session.mode === "review" ? "Modo revisão" : "Modo cronometrado"}</span><h1>{view.categoryLabel}</h1><p>Questão {view.session.position + 1} de {view.session.order.length}</p></div>
         {view.session.mode === "timed" && <div className={`timer ${remaining <= 15 ? "urgent" : ""}`} role="timer" aria-label="Tempo restante">{Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, "0")}</div>}
       </div>
-      <QuestionCard question={question} selected={selected} onSelect={setSelected} disabled={answered || busy} showKey={view.session.mode === "review" && answered} />
-      {answered && <div className={`answer-state ${answerTone}`} role="status">{view.session.mode === "timed" ? "Resposta registrada. O gabarito aparece no resultado." : view.response?.result === "correct" ? "Resposta correta." : "Resposta incorreta. Confira a resposta acima."}</div>}
+    <div className="runner-layout">
+    <div>
+      <QuestionCard key={question.id} question={question} selected={selected} onSelect={setSelected} disabled={answered || busy} showKey={view.session.mode === "review" && answered} />
+      {answered && (view.session.mode === "timed"
+        ? <div className={`answer-state ${answerTone}`} role="status">Resposta registrada. O gabarito aparece no resultado.</div>
+        : <p className="sr-only" role="status">{view.response?.result === "correct" ? "Resposta correta." : "Resposta incorreta."}</p>)}
       {error && <p className="error" role="alert">{error}</p>}
       <div className="actions">
         {!answered ? <button className="button primary" disabled={!selected || busy} onClick={() => void answer(selected)}>Confirmar resposta</button> : <button className="button primary" disabled={busy} onClick={() => void advance()}>{view.session.position + 1 === view.session.order.length ? "Ver resultado" : "Próxima questão"}</button>}
         <button className="button secondary" disabled={busy} onClick={() => void finish()}>Encerrar sessão</button>
       </div>
     </div>
-    <aside className="study-sidebar"><QuestionTools key={`${view.session.id}:${question.id}`} sessionId={view.session.id} questionId={question.id} /><div className="sidebar-tip"><strong>Sobre a pontuação</strong><p>Precisão = acertos / questões respondidas.</p></div></aside>
+    <aside className="study-sidebar"><QuestionTools key={`${view.session.id}:${question.id}`} sessionId={view.session.id} questionId={question.id} /></aside>
+    </div>
   </div>;
 }
