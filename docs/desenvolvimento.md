@@ -73,6 +73,34 @@ STUDY_BUILD_DIR=.next-e2e npm run build
 STUDY_E2E_PRODUCTION=1 npm run test:browser
 ```
 
+## Agente local
+
+O serviço do agente (`agent/`) é opcional: sem ele a prática funciona normalmente e o app mostra "IA indisponível". Ele exige [uv](https://docs.astral.sh/uv/) e Python 3.12 ou superior. As regras rígidas da API são código em `agent/src/agent_service/domain/`; os [requisitos não funcionais](agent-nfr.md) cobrem o restante.
+
+```sh
+cd agent
+cp config.example .env   # opcional; os valores padrão já servem para o desenvolvimento local
+uv sync
+uv run agent
+```
+
+O serviço escuta em `127.0.0.1:8000` e recusa iniciar com um host fora de loopback. Confira com `curl 127.0.0.1:8000/health`. A lista `AGENT_ALLOWED_ORIGINS` deve conter a origem do app (`http://127.0.0.1:3001` e `http://localhost:3001` por padrão).
+
+Para o app encontrar o agente, defina `NEXT_PUBLIC_AGENT_URL=http://127.0.0.1:8000` em `app/.env.local` (veja `app/config.example`) e reinicie o `npm run dev`. O Next.js grava a variável no bundle durante o build, então ela só vale para desenvolvimento local; o build do GitHub Pages não a define.
+
+Verificações do agente, dentro de `agent/`:
+
+```sh
+uv run pytest
+uv run ruff check .
+uv run ruff format --check .
+uv run python scripts/export_contract.py --check
+```
+
+O contrato com o app é `agent/contract/openapi.json`, gerado dos modelos do domínio. Depois de mudar um modelo, rode `uv run python scripts/export_contract.py` no `agent/` e `npm run gen:contract` no `app/`; `npm run contract:check` falha se os tipos do app estiverem desatualizados.
+
+Os testes de navegador não precisam do agente: eles definem a variável e simulam a resposta de `/health`. O repositório ainda não executa as verificações do agente em CI.
+
 ## Escopo e aceitação
 
 Os fluxos principais foram verificados no navegador nos dois hostnames locais. Também foram corrigidas a rejeição de origem das requisições e a renderização de questões salvas, e foram gerados o lockfile e a verificação de instalação limpa.

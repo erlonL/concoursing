@@ -24,3 +24,5 @@ __pycache__/
 .git-store/
 app/.next-e2e/
 app/out/
+agent/.pytest_cache/
+agent/.ruff_cache/

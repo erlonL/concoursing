@@ -182,6 +182,7 @@ a:hover{color:var(--coral-dark)}
 .tools-card textarea{background:var(--bg);border-color:var(--line);font-size:12px}
 .tools-card textarea+.button{margin-top:9px}
 .tool-status{color:var(--muted);font-size:11px}
+.agent-status p{margin:6px 0 0}
 .sidebar-tip{background:var(--bg)}
 .sidebar-tip strong{font-size:12px}
 .sidebar-tip p{font-size:11px;color:var(--muted)}
@@ -383,3 +384,9 @@ input.count-custom:focus,input.count-custom.active{outline:none;border-color:var
 .tool-status{min-height:1.4em;margin:6px 0 0}.tool-status.subtle{opacity:.7}
 .history-score{display:inline-flex;align-items:baseline;gap:1px;font-size:13px;font-weight:700}
 .history-score-total{color:var(--muted);font-weight:400;font-size:11px}
+.typewriter{position:relative;display:inline-block}
+.typewriter-ghost{visibility:hidden}
+.typewriter-live{position:absolute;inset:0;text-align:center}
+.typewriter-caret{display:inline-block;width:2px;height:.95em;margin-left:3px;vertical-align:-.1em;background:currentColor;animation:typewriter-blink 1s steps(1) infinite}
+@keyframes typewriter-blink{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.typewriter-caret{animation:none}}
