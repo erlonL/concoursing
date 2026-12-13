@@ -17,7 +17,13 @@ from pydantic import TypeAdapter
 from agent_service.config import Settings
 from agent_service.domain.errors import HTTP_STATUS, ErrorEnvelope
 from agent_service.domain.stream import StreamEvent
-from agent_service.domain.threads import MessageCreate, Thread, ThreadCreate, Turn
+from agent_service.domain.threads import (
+    KeyContext,
+    MessageCreate,
+    Thread,
+    ThreadCreate,
+    Turn,
+)
 from agent_service.main import create_app
 
 TARGET = Path(__file__).parent.parent / "contract" / "openapi.json"
@@ -27,7 +33,7 @@ REF_PREFIX = "#/components/schemas/"
 def build() -> dict:
     schema = create_app(Settings(_env_file=None)).openapi()
     schemas = schema.setdefault("components", {}).setdefault("schemas", {})
-    models = [ErrorEnvelope, ThreadCreate, Thread, Turn, MessageCreate]
+    models = [ErrorEnvelope, ThreadCreate, Thread, Turn, KeyContext, MessageCreate]
     for model in models:
         _merge(schemas, model.model_json_schema(ref_template=REF_PREFIX + "{model}"))
     event = TypeAdapter(StreamEvent).json_schema(ref_template=REF_PREFIX + "{model}")

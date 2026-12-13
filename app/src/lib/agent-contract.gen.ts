@@ -72,7 +72,7 @@ export interface components {
          * ErrorKind
          * @enum {string}
          */
-        ErrorKind: "forbidden_host" | "forbidden_origin" | "unsupported_media_type" | "invalid_context" | "invalid_request" | "not_found" | "method_not_allowed" | "idempotency_conflict" | "thread_busy" | "cli_unavailable" | "timeout" | "provider_failed" | "limit_reached" | "internal";
+        ErrorKind: "forbidden_host" | "forbidden_origin" | "unsupported_media_type" | "invalid_context" | "invalid_request" | "not_found" | "method_not_allowed" | "idempotency_conflict" | "thread_busy" | "cli_unavailable" | "timeout" | "provider_failed" | "provider_bad_stream" | "limit_reached" | "internal";
         /** Health */
         Health: {
             claude_cli: components["schemas"]["CliHealth"];
@@ -83,10 +83,32 @@ export interface components {
              */
             status: "ok";
         };
+        /**
+         * KeyContext
+         * @description What the learner can currently see about the answer, sent with every message.
+         */
+        KeyContext: {
+            /**
+             * Key Status
+             * @enum {string}
+             */
+            key_status: "revealed" | "hidden" | "annulled";
+            /**
+             * Learner Answer
+             * @default null
+             */
+            learner_answer: string | null;
+            /**
+             * Official Key
+             * @default null
+             */
+            official_key: string | null;
+        };
         /** MessageCreate */
         MessageCreate: {
             /** Idempotency Key */
             idempotency_key: string;
+            key: components["schemas"]["KeyContext"];
             /** Text */
             text: string;
         };
@@ -122,21 +144,6 @@ export interface components {
         ThreadCreate: {
             /** Alternatives */
             alternatives: components["schemas"]["Alternative"][];
-            /**
-             * Key Status
-             * @enum {string}
-             */
-            key_status: "revealed" | "hidden" | "annulled";
-            /**
-             * Learner Answer
-             * @default null
-             */
-            learner_answer: string | null;
-            /**
-             * Official Key
-             * @default null
-             */
-            official_key: string | null;
             /** Question Id */
             question_id: string;
             /** Revision */

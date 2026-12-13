@@ -118,6 +118,7 @@
           "cli_unavailable",
           "timeout",
           "provider_failed",
+          "provider_bad_stream",
           "limit_reached",
           "internal"
         ],
@@ -142,6 +143,49 @@
         "title": "Health",
         "type": "object"
       },
+      "KeyContext": {
+        "description": "What the learner can currently see about the answer, sent with every message.",
+        "properties": {
+          "key_status": {
+            "enum": [
+              "revealed",
+              "hidden",
+              "annulled"
+            ],
+            "title": "Key Status",
+            "type": "string"
+          },
+          "learner_answer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Learner Answer"
+          },
+          "official_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Official Key"
+          }
+        },
+        "required": [
+          "key_status"
+        ],
+        "title": "KeyContext",
+        "type": "object"
+      },
       "MessageCreate": {
         "properties": {
           "idempotency_key": {
@@ -149,6 +193,9 @@
             "minLength": 1,
             "title": "Idempotency Key",
             "type": "string"
+          },
+          "key": {
+            "$ref": "#/components/schemas/KeyContext"
           },
           "text": {
             "maxLength": 4000,
@@ -159,7 +206,8 @@
         },
         "required": [
           "text",
-          "idempotency_key"
+          "idempotency_key",
+          "key"
         ],
         "title": "MessageCreate",
         "type": "object"
@@ -255,39 +303,6 @@
             "title": "Alternatives",
             "type": "array"
           },
-          "key_status": {
-            "enum": [
-              "revealed",
-              "hidden",
-              "annulled"
-            ],
-            "title": "Key Status",
-            "type": "string"
-          },
-          "learner_answer": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "title": "Learner Answer"
-          },
-          "official_key": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "title": "Official Key"
-          },
           "question_id": {
             "minLength": 1,
             "title": "Question Id",
@@ -307,8 +322,7 @@
           "revision",
           "question_id",
           "stem",
-          "alternatives",
-          "key_status"
+          "alternatives"
         ],
         "title": "ThreadCreate",
         "type": "object"
@@ -384,6 +398,7 @@
     "limit_reached": 429,
     "method_not_allowed": 405,
     "not_found": 404,
+    "provider_bad_stream": 502,
     "provider_failed": 502,
     "thread_busy": 409,
     "timeout": 504,
