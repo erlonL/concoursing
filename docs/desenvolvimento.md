@@ -75,7 +75,7 @@ STUDY_E2E_PRODUCTION=1 npm run test:browser
 
 ## Agente local
 
-O serviço do agente (`agent/`) é opcional: sem ele a prática funciona normalmente e o app mostra "IA indisponível". Ele exige [uv](https://docs.astral.sh/uv/) e Python 3.12 ou superior. O [contrato do agente](agent-contract.md) descreve a API e as regras de proteção.
+O serviço do agente (`agent/`) é opcional: sem ele a prática funciona normalmente e o app mostra "IA indisponível". Ele exige [uv](https://docs.astral.sh/uv/) e Python 3.12 ou superior. As regras rígidas da API são código em `agent/src/agent_service/domain/`; os [requisitos não funcionais](agent-nfr.md) cobrem o restante.
 
 ```sh
 cd agent
@@ -94,7 +94,10 @@ Verificações do agente, dentro de `agent/`:
 uv run pytest
 uv run ruff check .
 uv run ruff format --check .
+uv run python scripts/export_contract.py --check
 ```
+
+O contrato com o app é `agent/contract/openapi.json`, gerado dos modelos do domínio. Depois de mudar um modelo, rode `uv run python scripts/export_contract.py` no `agent/` e `npm run gen:contract` no `app/`; `npm run contract:check` falha se os tipos do app estiverem desatualizados.
 
 Os testes de navegador não precisam do agente: eles definem a variável e simulam a resposta de `/health`. O repositório ainda não executa as verificações do agente em CI.
 
