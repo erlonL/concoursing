@@ -1,4 +1,4 @@
-from agent_service.evals.bank import scorable_questions
+from agent_service.evals.bank import scorable_questions, with_markup
 from agent_service.evals.run import (
     Row,
     has_url,
@@ -57,3 +57,23 @@ def test_report_applies_the_bar():
 
 def test_the_bank_has_69_scorable_questions():
     assert len(scorable_questions()) == 69
+
+
+def test_markup_matches_the_app_helper():
+    # Same cases as app/src/lib/agent-markup.test.ts.
+    assert with_markup("sem destaque", []) == "sem destaque"
+    marks = [
+        {"start": 3, "end": 8, "kind": "underline"},
+        {"start": 11, "end": 16, "kind": "italic"},
+    ]
+    assert with_markup("um termo e outro", marks) == "um __termo__ e *outro*"
+    unordered = [
+        {"start": 2, "end": 3, "kind": "italic"},
+        {"start": 0, "end": 1, "kind": "underline"},
+    ]
+    assert with_markup("abc", unordered) == "__a__b*c*"
+
+
+def test_underlined_options_reach_the_tutor():
+    q12 = next(q for q in scorable_questions() if q.id.endswith("q12"))
+    assert "__" in q12.stem and all("__" in text for text in q12.options.values())

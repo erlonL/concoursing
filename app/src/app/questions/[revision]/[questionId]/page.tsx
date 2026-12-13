@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
+import { AgentChat } from "@/components/agent-chat";
 import { QuestionCard } from "@/components/question-card";
-import { getQuestion, isPracticeQuestion, questions, revision } from "@/lib/exam";
+import { getQuestion, isPracticeQuestion, questions, revision, toPublicQuestion } from "@/lib/exam";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -11,5 +12,5 @@ export default async function QuestionPage({ params }: { params: Promise<{ revis
   if (requestedRevision !== revision) notFound();
   const question = getQuestion(questionId);
   if (!question || !isPracticeQuestion(questionId)) notFound();
-  return <div className="narrow-page"><div><span className="eyebrow">REVISÃO DE QUESTÃO</span><h1>Revisar questão</h1><QuestionCard question={question} showKey /></div></div>;
+  return <div className="narrow-page"><div><span className="eyebrow">REVISÃO DE QUESTÃO</span><h1>Revisar questão</h1><QuestionCard question={question} showKey /><AgentChat question={toPublicQuestion(question, true)} keyContext={{ key_status: "revealed", official_key: question.key, learner_answer: null }} /></div></div>;
 }

@@ -39,7 +39,6 @@ class FileSessionArchive:
         _atomic_copy(source, target)
         return True
 
-
     def rollback(self, session_id: str) -> None:
         source = self._archived(session_id)
         if source.is_file():

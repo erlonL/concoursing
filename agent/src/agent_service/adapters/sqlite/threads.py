@@ -86,8 +86,7 @@ class SqliteThreads:
 
     def assistant_turn(self, thread_id: str, key: str) -> Turn | None:
         row = self.db.execute(
-            "SELECT * FROM turn WHERE thread_id = ? AND role = 'assistant'"
-            " AND idempotency_key = ?",
+            "SELECT * FROM turn WHERE thread_id = ? AND role = 'assistant' AND idempotency_key = ?",
             (thread_id, key),
         ).fetchone()
         return _turn(row) if row else None

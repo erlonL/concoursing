@@ -27,9 +27,7 @@ def question_block(question: ThreadCreate) -> str:
     return f"Questão:\n{question.stem}\n\nAlternativas:\n{options}"
 
 
-def render_turn(
-    *, question: ThreadCreate, key: KeyContext, text: str, first_message: bool
-) -> str:
+def render_turn(*, question: ThreadCreate, key: KeyContext, text: str, first_message: bool) -> str:
     parts = [question_block(question)] if first_message else []
     parts += [state_line(key), f"Mensagem do aluno:\n{text}"]
     return "\n\n".join(parts)
