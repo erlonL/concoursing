@@ -20,7 +20,8 @@ export default defineConfig({
       : "node node_modules/next/dist/bin/next dev --webpack --hostname 127.0.0.1 --port 3101",
     url: "http://127.0.0.1:3101",
     reuseExistingServer: false,
-    env: { STUDY_DB_PATH: database, STUDY_BUILD_DIR: ".next-e2e" },
+    // The agent URL is baked in at build time. Tests stub /health, so no real agent is needed.
+    env: { STUDY_DB_PATH: database, STUDY_BUILD_DIR: ".next-e2e", NEXT_PUBLIC_AGENT_URL: "http://127.0.0.1:8000" },
     timeout: 120_000,
   },
 });

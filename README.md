@@ -67,6 +67,7 @@ Abra **[127.0.0.1:3001](http://127.0.0.1:3001)** no navegador. Suas sessões, re
 | --- | --- |
 | [Guia de uso](docs/guia-de-uso.md) | Sessões, notas, resultados e regras de contagem. |
 | [Desenvolvimento](docs/desenvolvimento.md) | Instalação, banco de dados, backup e verificações. |
+| [Contrato do agente](docs/agent-contract.md) | API do serviço de IA local: saúde, threads e mensagens. |
 | [Sistema de design](design/system/README.md) | Fundamentos visuais, componentes e padrões de tela. |
 | [Escopo e arquitetura](docs/egm/fgv-study-app.md) | Planejamento do produto e decisões técnicas. |
 | [Validação do MVP](docs/egm/first_slice_report.md) | Evidências de verificação e pendências de aceitação. |

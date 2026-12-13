@@ -78,6 +78,32 @@ test("timed mode hides the key until submission without an agent service", async
   await expect(page.locator(".option.keyed")).toContainText("Estes feijões provêm deste saco, estes feijões são pretos, logo todos");
 });
 
+test("practice works and shows the agent as unavailable when the agent is down", async ({ page }) => {
+  await page.route("**/health", (route) => route.abort());
+  await page.goto("/practice");
+  await page.getByRole("button", { name: "Iniciar sessão" }).click();
+  await expect(page.getByRole("status").getByText("IA indisponível")).toBeVisible();
+  await expect(page.getByRole("status").getByText("IA disponível")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Salvar questão|Remover dos salvos/ })).toBeEnabled();
+  await page.getByRole("radio").first().check();
+  await page.getByRole("button", { name: "Confirmar resposta" }).click();
+  await expect(page.locator(".option.keyed")).toBeVisible();
+  await page.getByRole("button", { name: "Encerrar sessão" }).click();
+  await expect(page.getByRole("heading", { name: "Resultados", exact: true })).toBeVisible();
+});
+
+test("question page shows the agent as available when /health answers ok", async ({ page }) => {
+  await page.route("**/health", (route) => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    headers: { "access-control-allow-origin": "*" },
+    body: JSON.stringify({ status: "ok", claude_cli: { found: true } }),
+  }));
+  await page.goto("/practice");
+  await page.getByRole("button", { name: "Iniciar sessão" }).click();
+  await expect(page.getByRole("status").getByText("IA disponível")).toBeVisible();
+});
+
 for (const [category, count] of [["Língua Portuguesa", 20], ["Legislação, PCD e Ética", 9], ["Conhecimentos Específicos", 40]] as const) {
   test(`category practice: ${category}`, async ({ page }) => {
     await page.goto("/practice");
