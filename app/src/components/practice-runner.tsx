@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { QuestionCard } from "./question-card";
 import { QuestionTools } from "./question-tools";
+import { AgentStatus } from "./agent-status";
 import { studyFetch } from "@/lib/study-api";
 import { resultsUrl } from "@/lib/paths";
 import type { Letter } from "@/lib/exam-public";
@@ -131,7 +132,7 @@ export function PracticeRunner({ initial }: { initial: View }) {
         <button className="button secondary" disabled={busy} onClick={() => void finish()}>Encerrar sessão</button>
       </div>
     </div>
-    <aside className="study-sidebar"><QuestionTools key={`${view.session.id}:${question.id}`} sessionId={view.session.id} questionId={question.id} /></aside>
+    <aside className="study-sidebar"><QuestionTools key={`${view.session.id}:${question.id}`} sessionId={view.session.id} questionId={question.id} /><AgentStatus /></aside>
     </div>
   </div>;
 }

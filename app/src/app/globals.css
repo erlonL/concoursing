@@ -182,6 +182,7 @@ a:hover{color:var(--coral-dark)}
 .tools-card textarea{background:var(--bg);border-color:var(--line);font-size:12px}
 .tools-card textarea+.button{margin-top:9px}
 .tool-status{color:var(--muted);font-size:11px}
+.agent-status p{margin:6px 0 0}
 .sidebar-tip{background:var(--bg)}
 .sidebar-tip strong{font-size:12px}
 .sidebar-tip p{font-size:11px;color:var(--muted)}
