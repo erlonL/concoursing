@@ -1,0 +1,392 @@
+{
+  "components": {
+    "schemas": {
+      "Alternative": {
+        "properties": {
+          "label": {
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "text"
+        ],
+        "title": "Alternative",
+        "type": "object"
+      },
+      "CliHealth": {
+        "properties": {
+          "found": {
+            "title": "Found",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "found"
+        ],
+        "title": "CliHealth",
+        "type": "object"
+      },
+      "Delta": {
+        "properties": {
+          "event": {
+            "const": "delta",
+            "default": "delta",
+            "title": "Event",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "Delta",
+        "type": "object"
+      },
+      "Done": {
+        "properties": {
+          "event": {
+            "const": "done",
+            "default": "done",
+            "title": "Event",
+            "type": "string"
+          },
+          "turn": {
+            "$ref": "#/components/schemas/Turn"
+          }
+        },
+        "required": [
+          "turn"
+        ],
+        "title": "Done",
+        "type": "object"
+      },
+      "ErrorBody": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/ErrorKind"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "message",
+          "request_id"
+        ],
+        "title": "ErrorBody",
+        "type": "object"
+      },
+      "ErrorEnvelope": {
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorBody"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "title": "ErrorEnvelope",
+        "type": "object"
+      },
+      "ErrorKind": {
+        "enum": [
+          "forbidden_host",
+          "forbidden_origin",
+          "unsupported_media_type",
+          "invalid_context",
+          "invalid_request",
+          "not_found",
+          "method_not_allowed",
+          "idempotency_conflict",
+          "thread_busy",
+          "cli_unavailable",
+          "timeout",
+          "provider_failed",
+          "limit_reached",
+          "internal"
+        ],
+        "title": "ErrorKind",
+        "type": "string"
+      },
+      "Health": {
+        "properties": {
+          "claude_cli": {
+            "$ref": "#/components/schemas/CliHealth"
+          },
+          "status": {
+            "const": "ok",
+            "default": "ok",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "claude_cli"
+        ],
+        "title": "Health",
+        "type": "object"
+      },
+      "MessageCreate": {
+        "properties": {
+          "idempotency_key": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Idempotency Key",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "idempotency_key"
+        ],
+        "title": "MessageCreate",
+        "type": "object"
+      },
+      "StreamError": {
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorEnvelope"
+          },
+          "event": {
+            "const": "error",
+            "default": "error",
+            "title": "Event",
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "title": "StreamError",
+        "type": "object"
+      },
+      "StreamEvent": {
+        "discriminator": {
+          "mapping": {
+            "delta": "#/components/schemas/Delta",
+            "done": "#/components/schemas/Done",
+            "error": "#/components/schemas/StreamError"
+          },
+          "propertyName": "event"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Delta"
+          },
+          {
+            "$ref": "#/components/schemas/Done"
+          },
+          {
+            "$ref": "#/components/schemas/StreamError"
+          }
+        ]
+      },
+      "Thread": {
+        "properties": {
+          "context_hash": {
+            "title": "Context Hash",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "question_id": {
+            "title": "Question Id",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "string"
+          },
+          "turns": {
+            "items": {
+              "$ref": "#/components/schemas/Turn"
+            },
+            "title": "Turns",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "question_id",
+          "context_hash",
+          "created_at"
+        ],
+        "title": "Thread",
+        "type": "object"
+      },
+      "ThreadCreate": {
+        "properties": {
+          "alternatives": {
+            "items": {
+              "$ref": "#/components/schemas/Alternative"
+            },
+            "maxItems": 8,
+            "minItems": 2,
+            "title": "Alternatives",
+            "type": "array"
+          },
+          "key_status": {
+            "enum": [
+              "revealed",
+              "hidden",
+              "annulled"
+            ],
+            "title": "Key Status",
+            "type": "string"
+          },
+          "learner_answer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Learner Answer"
+          },
+          "official_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Official Key"
+          },
+          "question_id": {
+            "minLength": 1,
+            "title": "Question Id",
+            "type": "string"
+          },
+          "revision": {
+            "minLength": 1,
+            "title": "Revision",
+            "type": "string"
+          },
+          "stem": {
+            "title": "Stem",
+            "type": "string"
+          }
+        },
+        "required": [
+          "revision",
+          "question_id",
+          "stem",
+          "alternatives",
+          "key_status"
+        ],
+        "title": "ThreadCreate",
+        "type": "object"
+      },
+      "Turn": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "user",
+              "assistant"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "role",
+          "text",
+          "created_at"
+        ],
+        "title": "Turn",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "agent-service",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health"
+      }
+    }
+  },
+  "x-error-status": {
+    "cli_unavailable": 503,
+    "forbidden_host": 403,
+    "forbidden_origin": 403,
+    "idempotency_conflict": 409,
+    "internal": 500,
+    "invalid_context": 422,
+    "invalid_request": 422,
+    "limit_reached": 429,
+    "method_not_allowed": 405,
+    "not_found": 404,
+    "provider_failed": 502,
+    "thread_busy": 409,
+    "timeout": 504,
+    "unsupported_media_type": 415
+  }
+}
