@@ -18,9 +18,28 @@
 }
 
 .scoreCorrect {
-  color: #39725B;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: var(--score-bg, #DDEEE5);
+  color: var(--ink);
   font-size: inherit;
   font-weight: 700;
+}
+
+:global(.results-page) :global(.metric).scoreBox {
+  background: var(--score-bg, #DDEEE5);
+  border-color: transparent;
+}
+
+:global(.results-page) :global(.metric).scoreBox .metricLabel,
+:global(.results-page) :global(.metric).scoreBox .metricSub,
+:global(.results-page) :global(.metric).scoreBox .accuracy {
+  color: var(--score-muted, #3E463F);
+}
+
+:global(.results-page) :global(.metric).scoreBox .scoreTotal,
+:global(.results-page) :global(.metric).scoreBox strong {
+  color: var(--score-ink, #1F2420);
 }
 
 .scoreTotal {
@@ -39,18 +58,17 @@
 }
 
 .tierZero {
-  color: var(--red);
+  --score-bg: #F4DEDB;
 }
 
 .tierLow {
-  color: #C28A0E;
+  --score-bg: #F8EBC8;
 }
 
 .tierPerfect {
-  color: transparent;
-  background-image: linear-gradient(150deg, #F3D56B 0%, #E2B42A 45%, #B98609 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
+  --score-bg: linear-gradient(150deg, #F3D56B 0%, #E2B42A 45%, #B98609 100%);
+  --score-ink: #1A1400;
+  --score-muted: #3D2E00;
 }
 
 .pageSmall {
