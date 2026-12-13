@@ -11,6 +11,7 @@ dependencies = [
 
 [project.scripts]
 agent = "agent_service.__main__:main"
+agent-eval = "agent_service.evals.run:main"
 
 [dependency-groups]
 dev = [
