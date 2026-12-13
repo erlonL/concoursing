@@ -1,4 +1,4 @@
 # Copy to app/.env.local (ignored by git) for local development.
 # Build-time only: Next inlines it into the bundle. Leave it unset for the
-# GitHub Pages build, where AI features show "IA indisponível".
+# GitHub Pages build, where the AI card is not rendered at all.
 NEXT_PUBLIC_AGENT_URL=http://127.0.0.1:8000

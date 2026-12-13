@@ -9,7 +9,7 @@ O rascunho `design_draft.md` descreve um proxy no Next.js com segredo compartilh
 ## Transporte e proteção
 
 - O agente escuta somente em loopback, por padrão `http://127.0.0.1:8000`. Um `AGENT_HOST` fora de loopback (por exemplo `0.0.0.0`) impede a inicialização.
-- O app recebe a URL em tempo de build, por `NEXT_PUBLIC_AGENT_URL`. Sem a variável (caso do GitHub Pages), o app nem tenta conectar e exibe "IA indisponível".
+- O app recebe a URL em tempo de build, por `NEXT_PUBLIC_AGENT_URL`. Sem a variável (caso do GitHub Pages), o app nem tenta conectar e não exibe nada de IA (nem o cartão de status).
 - Não há segredo no navegador. A proteção vem de três verificações, aplicadas antes do roteamento e da resposta CORS:
 
 | Verificação | Regra | Falha |

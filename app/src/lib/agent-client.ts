@@ -3,8 +3,11 @@
 import { useEffect, useState } from "react";
 
 // Inlined at build time (must be a literal property access). Unset on the
-// GitHub Pages build, so the AI features stay off there.
+// GitHub Pages build, so the AI features (and their UI) stay off there.
 const AGENT_URL = (process.env.NEXT_PUBLIC_AGENT_URL ?? "").trim().replace(/\/+$/, "");
+
+/** False on public builds: the agent UI should not render at all. */
+export const AGENT_ENABLED = AGENT_URL !== "";
 
 export type AgentStatus = "checking" | "available" | "unavailable";
 
