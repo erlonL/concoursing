@@ -13,3 +13,9 @@ class SessionArchive(Protocol):
 
         True when the provider's file exists afterwards.
         """
+
+    def rollback(self, session_id: str) -> None:
+        """Overwrite the provider's file with the archived copy, dropping a failed turn.
+
+        Does nothing when no copy exists (the first turn failed; there is nothing to keep).
+        """

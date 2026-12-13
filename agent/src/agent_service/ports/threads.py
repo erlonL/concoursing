@@ -17,7 +17,8 @@ class ThreadRepository(Protocol):
 
     def is_reply_in_flight(self, thread_id: str) -> bool: ...
 
-    def begin_reply(self, thread_id: str) -> None: ...
+    def begin_reply(self, thread_id: str, lease_s: float) -> None:
+        """Mark a reply in flight. The mark expires after `lease_s` as a safety net."""
 
     def end_reply(self, thread_id: str) -> None: ...
 

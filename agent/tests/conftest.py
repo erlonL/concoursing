@@ -14,8 +14,13 @@ ORIGIN = "http://127.0.0.1:3001"
 
 
 @pytest.fixture
-def settings() -> Settings:
-    return Settings(_env_file=None, allowed_origins=ORIGIN)
+def settings(tmp_path) -> Settings:
+    return Settings(
+        _env_file=None,
+        allowed_origins=ORIGIN,
+        var_dir=tmp_path / "var",
+        claude_projects_dir=tmp_path / "claude-projects",
+    )
 
 
 @pytest.fixture

@@ -40,6 +40,12 @@ class FileSessionArchive:
         return True
 
 
+    def rollback(self, session_id: str) -> None:
+        source = self._archived(session_id)
+        if source.is_file():
+            _atomic_copy(source, self._live(session_id))
+
+
 def _atomic_copy(source: Path, target: Path) -> None:
     target.parent.mkdir(parents=True, exist_ok=True)
     handle, temp_name = tempfile.mkstemp(dir=target.parent, suffix=".tmp")

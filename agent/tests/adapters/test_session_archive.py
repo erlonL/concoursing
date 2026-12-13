@@ -75,3 +75,18 @@ def test_no_temp_files_are_left_behind(fake_claude, archive):
     turn(fake_claude, first=True)
     archive.archive(SESSION)
     assert [p.name for p in archive.archive_dir.iterdir()] == [f"{SESSION}.jsonl"]
+
+
+def test_rollback_drops_what_a_failed_turn_wrote(fake_claude, archive):
+    turn(fake_claude, first=True)
+    archive.archive(SESSION)
+    good = live(fake_claude).read_bytes()
+    turn(fake_claude, first=False)  # a turn that will be treated as failed
+    archive.rollback(SESSION)
+    assert live(fake_claude).read_bytes() == good
+
+
+def test_rollback_without_a_copy_does_nothing(fake_claude, archive):
+    turn(fake_claude, first=True)
+    archive.rollback(SESSION)
+    assert live(fake_claude).is_file()

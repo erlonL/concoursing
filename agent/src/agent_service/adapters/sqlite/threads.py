@@ -1,4 +1,5 @@
 import sqlite3
+import time
 import uuid
 from datetime import UTC, datetime
 
@@ -25,7 +26,8 @@ class SqliteThreads:
     def __init__(self, connection: sqlite3.Connection) -> None:
         self.db = connection
         # Single process: a reply in flight is in-memory state, gone after a restart.
-        self._in_flight: set[str] = set()
+        # thread id -> monotonic expiry, so a stream that never starts cannot block forever.
+        self._in_flight: dict[str, float] = {}
 
     def get_or_create(self, question: ThreadCreate) -> tuple[Thread, bool]:
         row = self._thread_row(question.revision, question.question_id)
@@ -68,13 +70,13 @@ class SqliteThreads:
         return [SavedMessage(r["idempotency_key"], r["text"], bool(r["replied"])) for r in rows]
 
     def is_reply_in_flight(self, thread_id: str) -> bool:
-        return thread_id in self._in_flight
+        return self._in_flight.get(thread_id, 0.0) > time.monotonic()
 
-    def begin_reply(self, thread_id: str) -> None:
-        self._in_flight.add(thread_id)
+    def begin_reply(self, thread_id: str, lease_s: float) -> None:
+        self._in_flight[thread_id] = time.monotonic() + lease_s
 
     def end_reply(self, thread_id: str) -> None:
-        self._in_flight.discard(thread_id)
+        self._in_flight.pop(thread_id, None)
 
     def save_user_turn(self, thread_id: str, key: str, text: str) -> Turn:
         return self._save_turn(thread_id, "user", key, text)

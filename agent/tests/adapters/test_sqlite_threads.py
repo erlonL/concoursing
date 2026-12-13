@@ -61,7 +61,7 @@ def test_one_user_turn_per_key(repo):
 def test_in_flight_flag(repo):
     thread, _ = repo.get_or_create(question())
     assert not repo.is_reply_in_flight(thread.id)
-    repo.begin_reply(thread.id)
+    repo.begin_reply(thread.id, 60)
     assert repo.is_reply_in_flight(thread.id)
     repo.end_reply(thread.id)
     assert not repo.is_reply_in_flight(thread.id)
@@ -116,3 +116,9 @@ def test_failed_migration_rolls_back(tmp_path):
         migrate(db, folder)
     assert db.execute("PRAGMA user_version").fetchone()[0] == 0
     assert db.execute("SELECT name FROM sqlite_master WHERE name = 'a'").fetchone() is None
+
+
+def test_in_flight_lease_expires(repo):
+    thread, _ = repo.get_or_create(question())
+    repo.begin_reply(thread.id, -1)
+    assert not repo.is_reply_in_flight(thread.id)

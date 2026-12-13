@@ -10,6 +10,7 @@ so the app can generate types for them.
 
 import json
 import sys
+import tempfile
 from pathlib import Path
 
 from pydantic import TypeAdapter
@@ -31,7 +32,8 @@ REF_PREFIX = "#/components/schemas/"
 
 
 def build() -> dict:
-    schema = create_app(Settings(_env_file=None)).openapi()
+    with tempfile.TemporaryDirectory() as scratch:  # the app opens its database on creation
+        schema = create_app(Settings(_env_file=None, var_dir=Path(scratch))).openapi()
     schemas = schema.setdefault("components", {}).setdefault("schemas", {})
     models = [ErrorEnvelope, ThreadCreate, Thread, Turn, KeyContext, MessageCreate]
     for model in models:
