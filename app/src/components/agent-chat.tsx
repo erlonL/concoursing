@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AGENT_ENABLED, AgentError, getThread, openThread, sendMessage, useAgentStatus, type KeyContext, type Thread, type Turn } from "@/lib/agent-client";
+import { withMarkup } from "@/lib/agent-markup";
 import { letters } from "@/lib/exam-public";
 import type { PublicQuestion } from "@/lib/exam";
 
@@ -21,8 +22,8 @@ function toThreadCreate(question: PublicQuestion, revision: string) {
   return {
     revision,
     question_id: question.id,
-    stem: question.stem,
-    alternatives: letters.map((label) => ({ label, text: question.options[label] })),
+    stem: withMarkup(question.stem, question.marks.stem),
+    alternatives: letters.map((label) => ({ label, text: withMarkup(question.options[label], question.marks[label]) })),
   };
 }
 

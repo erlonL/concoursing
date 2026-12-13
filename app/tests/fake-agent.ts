@@ -17,6 +17,14 @@ export class FakeAgent {
   /** A message containing this text is answered with a provider_failed error event. */
   failOn = "falhar";
 
+  /** Forget every thread and message, so each test starts from a fresh agent. */
+  reset(): void {
+    this.received.length = 0;
+    this.threads.clear();
+    this.reply = ["Olá", ", mundo"];
+    this.failOn = "falhar";
+  }
+
   async start(port = 8000): Promise<void> {
     this.server = createServer((request, response) => void this.handle(request, response));
     await new Promise<void>((resolve, reject) => { this.server!.once("error", reject); this.server!.listen(port, "127.0.0.1", resolve); });

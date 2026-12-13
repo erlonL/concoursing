@@ -5,6 +5,7 @@ const QUESTION_URL = "/questions/tjrj-analista-ia-t1-2026-r1/tjrj-analista-ia-t1
 const agent = new FakeAgent();
 
 test.beforeAll(async () => { await agent.start(); });
+test.beforeEach(() => agent.reset());
 test.afterAll(async () => { await agent.stop(); });
 
 test("chat streams the reply as it arrives and keeps the history after reload", async ({ page }) => {
