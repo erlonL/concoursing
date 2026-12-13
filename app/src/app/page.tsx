@@ -3,10 +3,13 @@
 import Link from "next/link";
 import { dashboard, history } from "@/lib/study-repository";
 import { ProgressSummary } from "@/components/progress-summary";
+import { Typewriter } from "@/components/typewriter";
 import { PracticeLauncher } from "@/components/practice-launcher";
 import { categoryLabel } from "@/lib/exam";
 import { practiceUrl } from "@/lib/paths";
 import { useClientValue } from "@/lib/use-client-value";
+
+const headlinePhrases = ["Concursando e vai tomando...", "Estudando e vai passando...", "Praticando e vai aprendendo...", "Errando e vai acertando...", "Revisando e vai lembrando..."];
 
 export default function HomePage() {
   const study = useClientValue(() => ({ data: dashboard(), sessions: history() }));
@@ -14,7 +17,7 @@ export default function HomePage() {
   const active = sessions.find((session) => session.state === "active");
   return <div className="home-page">
     <section className="home-intro" aria-labelledby="home-title">
-      <h1 id="home-title">Concursando e vai tomando...</h1>
+      <h1 id="home-title"><Typewriter phrases={headlinePhrases} /></h1>
       <p>Pratique questões, acompanhe seu desempenho e organize o que precisa revisar.</p>
       <p>Tudo salvo localmente, neste navegador.</p>
       <div className="exam-meta"><span>Banco <b>69 questões · 1 Prova</b></span></div>
