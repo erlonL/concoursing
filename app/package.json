@@ -13,7 +13,9 @@
     "lint": "eslint src",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "gen:contract": "openapi-typescript ../agent/contract/openapi.json -o src/lib/agent-contract.gen.ts",
+    "contract:check": "openapi-typescript ../agent/contract/openapi.json -o /tmp/agent-contract.check.ts >/dev/null && diff -q /tmp/agent-contract.check.ts src/lib/agent-contract.gen.ts"
   },
   "dependencies": {
     "next": "16.4.6",
@@ -27,9 +29,15 @@
     "@types/react": "19.2.17",
     "@types/react-dom": "19.2.3",
     "eslint": "10.15.0",
+    "openapi-typescript": "^7.13.0",
     "typescript": "6.0.3",
     "typescript-eslint": "8.73.0",
     "vitest": "4.1.12"
   },
-  "packageManager": "npm@11.21.3"
+  "packageManager": "npm@11.21.3",
+  "overrides": {
+    "openapi-typescript": {
+      "typescript": "$typescript"
+    }
+  }
 }

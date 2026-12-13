@@ -1,4 +1,8 @@
 import { expect, test as base } from "@playwright/test";
+import type { AgentHealth } from "../src/lib/agent-client";
+
+// Typed from the generated contract: a change to the agent's /health shape fails typecheck.
+const HEALTH_OK: AgentHealth = { status: "ok", claude_cli: { found: true } };
 
 const test = base.extend<{ browserErrors: void }>({
   browserErrors: [async ({ page }, use) => {
@@ -97,7 +101,7 @@ test("question page shows the agent as available when /health answers ok", async
     status: 200,
     contentType: "application/json",
     headers: { "access-control-allow-origin": "*" },
-    body: JSON.stringify({ status: "ok", claude_cli: { found: true } }),
+    body: JSON.stringify(HEALTH_OK),
   }));
   await page.goto("/practice");
   await page.getByRole("button", { name: "Iniciar sessão" }).click();
