@@ -10,6 +10,9 @@ Findings from running claude 2.1.346 (see issue #2):
 - `--setting-sources ""` keeps user settings and CLAUDE.md out; auto-memory is switched off by
   env. Not `--bare`: it disables the subscription login. `CLAUDE_CONFIG_DIR` is left alone.
 - The prompt goes through stdin, never argv.
+- `--tools WebSearch,WebFetch` plus `--allowedTools` with the same names lets Haiku search under
+  `-p` with no permission prompt; nothing else (no files, no shell, no MCP) is available.
+  A searching turn emits `tool_use` and `tool_result` lines; the final `result` is the answer.
 """
 
 import asyncio
@@ -45,7 +48,8 @@ def build_argv(
         "stream-json",
         "--include-partial-messages",
         "--tools",
-        "",
+        ",".join(policy.tools),
+        *(["--allowedTools", ",".join(policy.tools)] if policy.tools else []),
         "--strict-mcp-config",
         "--setting-sources",
         "",

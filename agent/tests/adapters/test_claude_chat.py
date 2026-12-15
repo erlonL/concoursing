@@ -24,12 +24,13 @@ def failure(chat: ClaudeChat) -> DomainError:
     return error.value
 
 
-def test_first_turn_argv_has_no_tools_no_mcp_haiku_and_session_id(fake_claude):
+def test_first_turn_argv_has_only_web_tools_no_mcp_haiku_and_session_id(fake_claude):
     run(ClaudeChat(fake_claude.executable, fake_claude.cwd))
     (call,) = fake_claude.calls()
     argv = call["argv"]
     assert argv[argv.index("--model") + 1] == "haiku"
-    assert argv[argv.index("--tools") + 1] == ""
+    assert argv[argv.index("--tools") + 1] == "WebSearch,WebFetch"
+    assert argv[argv.index("--allowedTools") + 1] == "WebSearch,WebFetch"
     assert "--strict-mcp-config" in argv
     assert "--bare" not in argv
     assert argv[argv.index("--session-id") + 1] == SESSION
@@ -116,3 +117,18 @@ def test_reply_over_the_size_limit_is_provider_failed(fake_claude, monkeypatch):
     policy = dataclasses.replace(DEFAULT_POLICY, max_reply_chars=8000)
     error = failure(ClaudeChat(fake_claude.executable, fake_claude.cwd, policy))
     assert error.kind is ErrorKind.PROVIDER_FAILED
+
+
+def test_no_tools_policy_passes_empty_tools_and_no_allow_list():
+    argv = build_argv(
+        "claude",
+        session_id=SESSION,
+        first_message=True,
+        policy=dataclasses.replace(DEFAULT_POLICY, tools=()),
+    )
+    assert argv[argv.index("--tools") + 1] == ""
+    assert "--allowedTools" not in argv
+
+
+def test_active_prompt_version_has_a_file():
+    assert prompt_path().exists()

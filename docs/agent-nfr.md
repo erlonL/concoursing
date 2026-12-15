@@ -16,10 +16,11 @@ Os valores ficam em `agent/src/agent_service/domain/policy.py` (`Policy`). Mudá
 | Tamanho da mensagem | 4000 caracteres | Limite do corpo de `MessageCreate`. |
 | Chave de idempotência | 64 caracteres | O app usa um UUID por envio. |
 | Tempo limite de `/health` | 1,5 s | O app repete o valor em `HEALTH_TIMEOUT_MS`. |
-| Tempo limite de um turno | 60 s | O serviço responde `timeout` ao estourar. |
+| Tempo limite de um turno | 120 s | O serviço responde `timeout` ao estourar. |
 | Tamanho da resposta | 12000 caracteres | Acima disso o turno é cortado e responde `provider_failed`. |
-| Versão do prompt | `v1` | Arquivo `prompts/debate.pt-BR.<versão>.md`. |
-| Pesquisa por turno | 2 consultas, 5 páginas | Entra com a issue #3. |
+| Versão do prompt | `v4` | Arquivo `prompts/debate.pt-BR.<versão>.md`. |
+| Ferramentas do tutor | `WebSearch`, `WebFetch` | As do próprio Claude Code; nada de arquivos, shell ou MCP. Trocadas por busca própria (com cache e ranqueamento) numa fase seguinte; veja [como a pesquisa funciona hoje](agent-pesquisa.md). |
+| Pesquisa por turno | 2 consultas, 5 páginas | Pedido no prompt, ainda não imposto pelo serviço. |
 | Modelo | Claude Haiku, pelo CLI `claude` local | Usa a assinatura do usuário, sem chave de API. |
 
 ## Intenções que o código não impõe
