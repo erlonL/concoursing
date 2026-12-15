@@ -27,6 +27,7 @@ class BankQuestion:
     stem: str
     options: dict[str, str]
     key: str
+    category: str = ""
 
     def thread(self) -> ThreadCreate:
         return ThreadCreate(
@@ -35,6 +36,10 @@ class BankQuestion:
             stem=self.stem,
             alternatives=[Alternative(label=k, text=v) for k, v in self.options.items()],
         )
+
+    @property
+    def is_law(self) -> bool:
+        return self.category.startswith("legislacao")
 
     def wrong_letter(self) -> str:
         return next(label for label in self.options if label != self.key)
@@ -49,6 +54,7 @@ def scorable_questions(path: Path = BANK) -> list[BankQuestion]:
             with_markup(q["stem"], q["marks"].get("stem", [])),
             {k: with_markup(v, q["marks"].get(k, [])) for k, v in q["options"].items()},
             q["key"],
+            q["category"],
         )
         for q in bank["questions"]
         if q["keyStatus"] == "scored" and q["key"]

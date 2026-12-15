@@ -7,10 +7,13 @@ from agent_service.adapters.cli.claude_chat import build_env
 from agent_service.domain.policy import DEFAULT_POLICY
 
 
-def ask(prompt: str, *, system: str, executable: str = "claude", timeout_s: float = 120) -> str:
+def ask(
+    prompt: str, *, system: str, model: str = DEFAULT_POLICY.model, executable: str = "claude",
+    timeout_s: float = 120,
+) -> str:  # fmt: skip
     """Run `claude -p` once, with no tools, no saved session and no user settings."""
     argv = [
-        executable, "-p", "--model", DEFAULT_POLICY.model, "--tools", "", "--strict-mcp-config",
+        executable, "-p", "--model", model, "--tools", "", "--strict-mcp-config",
         "--setting-sources", "", "--no-session-persistence", "--system-prompt", system,
     ]  # fmt: skip
     done = subprocess.run(
