@@ -26,6 +26,7 @@ class ErrorKind(StrEnum):
     CLI_UNAVAILABLE = "cli_unavailable"
     TIMEOUT = "timeout"
     PROVIDER_FAILED = "provider_failed"
+    PROVIDER_BAD_STREAM = "provider_bad_stream"
     LIMIT_REACHED = "limit_reached"
     INTERNAL = "internal"
 
@@ -43,6 +44,7 @@ HTTP_STATUS: dict[ErrorKind, int] = {
     ErrorKind.CLI_UNAVAILABLE: 503,
     ErrorKind.TIMEOUT: 504,
     ErrorKind.PROVIDER_FAILED: 502,
+    ErrorKind.PROVIDER_BAD_STREAM: 502,
     ErrorKind.LIMIT_REACHED: 429,
     ErrorKind.INTERNAL: 500,
 }

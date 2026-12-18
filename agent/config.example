@@ -4,3 +4,5 @@ AGENT_PORT=8000
 # Local dev app origins only; never the GitHub Pages site.
 AGENT_ALLOWED_ORIGINS=http://127.0.0.1:3001,http://localhost:3001
 AGENT_CLAUDE_CLI=claude
+# Optional: where the service keeps its database, session archive and CLI working dir.
+# AGENT_VAR_DIR=/path/to/agent/var

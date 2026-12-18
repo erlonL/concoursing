@@ -5,6 +5,7 @@ import { useId, useRef, useState } from "react";
 import { studyFetch } from "@/lib/study-api";
 import { reviewUrl } from "@/lib/paths";
 import Link from "next/link";
+import { AgentChat } from "./agent-chat";
 import { QuestionCard } from "./question-card";
 import type { reviewQuestion } from "@/lib/study-repository";
 
@@ -83,6 +84,11 @@ export function ResultsReview({ sessionId, rows }: { sessionId: string; rows: Re
       <div className="review-dialog-body">
         {error ? <div role="alert"><p>{error}</p><button className="button secondary" onClick={() => { if (current) void open(current); }}>Tentar novamente</button></div> : review ? <>
           <QuestionCard question={review.question} selected={choiceShown ? review.choice : null} showKey={shown} />
+          <AgentChat key={review.question.id} question={review.question} keyContext={{
+            key_status: review.question.keyStatus === "annulled" ? "annulled" : shown && review.question.key ? "revealed" : "hidden",
+            official_key: shown && review.question.key ? review.question.key : null,
+            learner_answer: choiceShown ? review.choice : null,
+          }} />
           {review.note && <section className="review-note"><h3>Anotação desta sessão</h3>{choiceShown ? <p className="note-body note-revealed">{review.note}</p> : <div className="note-redacted" title="Mostre sua resposta para ver a anotação"><span className="sr-only">Anotação oculta</span><span className="note-bar" aria-hidden="true" /><span className="note-bar" aria-hidden="true" /><span className="note-bar" aria-hidden="true" /></div>}</section>}
         </> : <p role="status">Carregando questão…</p>}
         {current && <div className="actions"><Link className="text-link" href={reviewUrl(sessionId, current.id)}>Revisar →</Link></div>}

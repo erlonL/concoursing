@@ -68,6 +68,7 @@ Abra **[127.0.0.1:3001](http://127.0.0.1:3001)** no navegador. Suas sessões, re
 | [Guia de uso](docs/guia-de-uso.md) | Sessões, notas, resultados e regras de contagem. |
 | [Desenvolvimento](docs/desenvolvimento.md) | Instalação, banco de dados, backup e verificações. |
 | [Requisitos do agente](docs/agent-nfr.md) | Regras brandas do serviço de IA local; as regras rígidas são código. |
+| [Pesquisa do tutor](docs/agent-pesquisa.md) | Como `WebSearch` e `WebFetch` se comportam hoje e o que isso pede da ferramenta própria. |
 | [Sistema de design](design/system/README.md) | Fundamentos visuais, componentes e padrões de tela. |
 | [Escopo e arquitetura](docs/egm/fgv-study-app.md) | Planejamento do produto e decisões técnicas. |
 | [Validação do MVP](docs/egm/first_slice_report.md) | Evidências de verificação e pendências de aceitação. |

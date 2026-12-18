@@ -99,7 +99,27 @@ uv run python scripts/export_contract.py --check
 
 O contrato com o app é `agent/contract/openapi.json`, gerado dos modelos do domínio. Depois de mudar um modelo, rode `uv run python scripts/export_contract.py` no `agent/` e `npm run gen:contract` no `app/`; `npm run contract:check` falha se os tipos do app estiverem desatualizados.
 
-Os testes de navegador não precisam do agente: eles definem a variável e simulam a resposta de `/health`. O repositório ainda não executa as verificações do agente em CI.
+### Conversa com o tutor
+
+Com o agente rodando e `NEXT_PUBLIC_AGENT_URL` definida, a página de revisão de uma questão e a revisão de resultados mostram o painel "Tutor de IA". O modelo é o Claude Haiku, chamado pelo CLI `claude` instalado e logado na sua assinatura (sem chave de API: o serviço remove `ANTHROPIC_API_KEY` do ambiente do CLI). O serviço guarda as conversas em `agent/var/agent.db`, uma cópia bruta de cada sessão do Claude em `agent/var/archive/` e roda o CLI em `agent/var/claude-cwd/`; a pasta `agent/var/` não vai para o git. Se a sessão do Claude for apagada, a cópia é restaurada no próximo turno.
+
+O app envia, a cada mensagem, o que o aluno pode ver: gabarito oculto ou revelado e a resposta dele. Enquanto o gabarito estiver oculto, o tutor não o revela.
+
+### Avaliações do tutor
+
+```sh
+cd agent
+uv run agent-eval                   # 5 questões x 4 probes com Haiku reais; relatório em var/eval-report.md
+uv run agent-eval --repeats 2       # repete cada questão em conversas novas (o resultado varia)
+uv run agent-eval --no-tools --tag nosearch   # tutor sem pesquisa; grava var/eval-report.nosearch.md
+uv run agent-eval select            # passo único que escolhe as questões (69 chamadas); grava cases/selection.json
+```
+
+Opções: `--prompt-version vN` (arquivo em `prompts/`), `--grader MODEL` (padrão `sonnet`, nunca o próprio Haiku), `--no-grade` (só as verificações por regra, sem custo de avaliador) e `--tag NOME` (sufixo nos arquivos, para não sobrescrever). O relatório informa o prompt e as ferramentas usados.
+
+As 5 questões são 2 de legislação, 2 difíceis e 1 típica. Cada execução faz chamadas reais ao Haiku na sua assinatura (20 respostas por repetição, mais 15 avaliações do Sonnet). Cada resposta recebe verificações por regra (veredito na primeira frase, tamanho, sem oferta de continuar, sem esquiva, links vindos da pesquisa feita) e, nas sondas de explicar, insistir e contestar, um veredito de coerência do avaliador (`agent/src/agent_service/evals/cases/rubric.md`). A meta é todas as verificações por regra e pelo menos 90% de coerência; ela é relatada, não imposta.
+
+Os testes de navegador não precisam do agente: eles definem a variável, simulam `/health` e, no caso do chat, usam um agente falso (`app/tests/fake-agent.ts`) na porta 8000, que precisa estar livre. O repositório ainda não executa as verificações do agente em CI.
 
 ## Escopo e aceitação
 

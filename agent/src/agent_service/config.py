@@ -1,9 +1,12 @@
 from functools import cached_property
+from pathlib import Path
 
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from .domain.access import parse_origins, require_loopback
+
+AGENT_ROOT = Path(__file__).resolve().parents[2]
 
 
 class Settings(BaseSettings):
@@ -16,6 +19,10 @@ class Settings(BaseSettings):
     # Comma-separated; kept as a string so env parsing needs no JSON.
     allowed_origins: str = "http://127.0.0.1:3001,http://localhost:3001"
     claude_cli: str = "claude"
+    # Everything the service writes lives here (git-ignored).
+    var_dir: Path = AGENT_ROOT / "var"
+    # Where Claude Code keeps its sessions. Tests point this at a temp dir.
+    claude_projects_dir: Path = Path.home() / ".claude" / "projects"
 
     @field_validator("host")
     @classmethod
@@ -30,3 +37,16 @@ class Settings(BaseSettings):
     @cached_property
     def origins(self) -> frozenset[str]:
         return frozenset(o.rstrip("/") for o in self.allowed_origins.split(","))
+
+    @property
+    def db_path(self) -> Path:
+        return self.var_dir / "agent.db"
+
+    @property
+    def claude_cwd(self) -> Path:
+        """Dedicated working directory for the CLI, so no repo CLAUDE.md is picked up."""
+        return self.var_dir / "claude-cwd"
+
+    @property
+    def archive_dir(self) -> Path:
+        return self.var_dir / "archive"

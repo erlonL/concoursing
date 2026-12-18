@@ -118,11 +118,25 @@
           "cli_unavailable",
           "timeout",
           "provider_failed",
+          "provider_bad_stream",
           "limit_reached",
           "internal"
         ],
         "title": "ErrorKind",
         "type": "string"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
       },
       "Health": {
         "properties": {
@@ -142,6 +156,49 @@
         "title": "Health",
         "type": "object"
       },
+      "KeyContext": {
+        "description": "What the learner can currently see about the answer, sent with every message.",
+        "properties": {
+          "key_status": {
+            "enum": [
+              "revealed",
+              "hidden",
+              "annulled"
+            ],
+            "title": "Key Status",
+            "type": "string"
+          },
+          "learner_answer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Learner Answer"
+          },
+          "official_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Official Key"
+          }
+        },
+        "required": [
+          "key_status"
+        ],
+        "title": "KeyContext",
+        "type": "object"
+      },
       "MessageCreate": {
         "properties": {
           "idempotency_key": {
@@ -149,6 +206,9 @@
             "minLength": 1,
             "title": "Idempotency Key",
             "type": "string"
+          },
+          "key": {
+            "$ref": "#/components/schemas/KeyContext"
           },
           "text": {
             "maxLength": 4000,
@@ -159,7 +219,8 @@
         },
         "required": [
           "text",
-          "idempotency_key"
+          "idempotency_key",
+          "key"
         ],
         "title": "MessageCreate",
         "type": "object"
@@ -255,39 +316,6 @@
             "title": "Alternatives",
             "type": "array"
           },
-          "key_status": {
-            "enum": [
-              "revealed",
-              "hidden",
-              "annulled"
-            ],
-            "title": "Key Status",
-            "type": "string"
-          },
-          "learner_answer": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "title": "Learner Answer"
-          },
-          "official_key": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "title": "Official Key"
-          },
           "question_id": {
             "minLength": 1,
             "title": "Question Id",
@@ -307,8 +335,7 @@
           "revision",
           "question_id",
           "stem",
-          "alternatives",
-          "key_status"
+          "alternatives"
         ],
         "title": "ThreadCreate",
         "type": "object"
@@ -345,6 +372,46 @@
         ],
         "title": "Turn",
         "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
       }
     }
   },
@@ -371,6 +438,138 @@
         },
         "summary": "Health"
       }
+    },
+    "/v1/threads": {
+      "post": {
+        "operationId": "open_thread_v1_threads_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ThreadCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Thread"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Thread"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Open Thread"
+      }
+    },
+    "/v1/threads/{thread_id}": {
+      "get": {
+        "operationId": "get_thread_v1_threads__thread_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "thread_id",
+            "required": true,
+            "schema": {
+              "title": "Thread Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Thread"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Thread"
+      }
+    },
+    "/v1/threads/{thread_id}/messages": {
+      "post": {
+        "operationId": "send_message_v1_threads__thread_id__messages_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "thread_id",
+            "required": true,
+            "schema": {
+              "title": "Thread Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "text/event-stream": {}
+            },
+            "description": "StreamEvent"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Send Message"
+      }
     }
   },
   "x-error-status": {
@@ -384,6 +583,7 @@
     "limit_reached": 429,
     "method_not_allowed": 405,
     "not_found": 404,
+    "provider_bad_stream": 502,
     "provider_failed": 502,
     "thread_busy": 409,
     "timeout": 504,

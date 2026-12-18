@@ -23,6 +23,7 @@ def test_status_table_matches_the_contract():
         "cli_unavailable": 503,
         "timeout": 504,
         "provider_failed": 502,
+        "provider_bad_stream": 502,
         "limit_reached": 429,
         "internal": 500,
     }

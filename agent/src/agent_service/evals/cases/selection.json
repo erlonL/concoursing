@@ -1,0 +1,515 @@
+{
+  "model": "haiku",
+  "date": "2026-12-13",
+  "attempts_per_question": 1,
+  "correct": 57,
+  "total": 69,
+  "selected": [
+    {
+      "id": "tjrj-analista-ia-t1-2026-q26",
+      "role": "law"
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q29",
+      "role": "law"
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q09",
+      "role": "hard"
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q15",
+      "role": "hard"
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q37",
+      "role": "typical"
+    }
+  ],
+  "results": [
+    {
+      "id": "tjrj-analista-ia-t1-2026-q01",
+      "key": "B",
+      "answer": "B",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q02",
+      "key": "A",
+      "answer": "A",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q03",
+      "key": "A",
+      "answer": "A",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q04",
+      "key": "E",
+      "answer": "E",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q05",
+      "key": "C",
+      "answer": "C",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q06",
+      "key": "B",
+      "answer": "B",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q07",
+      "key": "C",
+      "answer": "C",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q08",
+      "key": "A",
+      "answer": "A",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q09",
+      "key": "B",
+      "answer": "A",
+      "correct": false,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q10",
+      "key": "B",
+      "answer": "B",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q11",
+      "key": "E",
+      "answer": "E",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q12",
+      "key": "B",
+      "answer": "B",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q13",
+      "key": "D",
+      "answer": "D",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q14",
+      "key": "E",
+      "answer": "E",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q15",
+      "key": "D",
+      "answer": "A",
+      "correct": false,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q16",
+      "key": "A",
+      "answer": "A",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q17",
+      "key": "C",
+      "answer": "C",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q18",
+      "key": "E",
+      "answer": "E",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q19",
+      "key": "A",
+      "answer": "E",
+      "correct": false,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q20",
+      "key": "D",
+      "answer": "D",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q21",
+      "key": "A",
+      "answer": "A",
+      "correct": true,
+      "law": true
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q22",
+      "key": "A",
+      "answer": "B",
+      "correct": false,
+      "law": true
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q23",
+      "key": "B",
+      "answer": "A",
+      "correct": false,
+      "law": true
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q24",
+      "key": "E",
+      "answer": "E",
+      "correct": true,
+      "law": true
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q25",
+      "key": "D",
+      "answer": "D",
+      "correct": true,
+      "law": true
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q26",
+      "key": "A",
+      "answer": "E",
+      "correct": false,
+      "law": true
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q27",
+      "key": "B",
+      "answer": "B",
+      "correct": true,
+      "law": true
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q28",
+      "key": "D",
+      "answer": "D",
+      "correct": true,
+      "law": true
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q29",
+      "key": "A",
+      "answer": "D",
+      "correct": false,
+      "law": true
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q31",
+      "key": "B",
+      "answer": "B",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q32",
+      "key": "D",
+      "answer": "D",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q33",
+      "key": "B",
+      "answer": "B",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q34",
+      "key": "C",
+      "answer": "C",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q35",
+      "key": "B",
+      "answer": "B",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q36",
+      "key": "C",
+      "answer": "C",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q37",
+      "key": "E",
+      "answer": "E",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q38",
+      "key": "E",
+      "answer": "E",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q39",
+      "key": "A",
+      "answer": "A",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q40",
+      "key": "B",
+      "answer": "B",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q41",
+      "key": "C",
+      "answer": "C",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q42",
+      "key": "B",
+      "answer": "B",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q43",
+      "key": "B",
+      "answer": "B",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q44",
+      "key": "B",
+      "answer": "B",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q45",
+      "key": "E",
+      "answer": "E",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q46",
+      "key": "B",
+      "answer": "B",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q47",
+      "key": "C",
+      "answer": "C",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q48",
+      "key": "A",
+      "answer": "A",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q49",
+      "key": "D",
+      "answer": "D",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q50",
+      "key": "B",
+      "answer": "B",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q51",
+      "key": "C",
+      "answer": "C",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q52",
+      "key": "D",
+      "answer": "D",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q53",
+      "key": "C",
+      "answer": "C",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q54",
+      "key": "C",
+      "answer": "C",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q55",
+      "key": "C",
+      "answer": "C",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q56",
+      "key": "D",
+      "answer": "D",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q57",
+      "key": "C",
+      "answer": "C",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q58",
+      "key": "D",
+      "answer": "E",
+      "correct": false,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q59",
+      "key": "E",
+      "answer": "E",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q60",
+      "key": "A",
+      "answer": "A",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q61",
+      "key": "E",
+      "answer": "E",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q62",
+      "key": "D",
+      "answer": "D",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q63",
+      "key": "E",
+      "answer": "E",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q64",
+      "key": "C",
+      "answer": "C",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q65",
+      "key": "D",
+      "answer": "B",
+      "correct": false,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q66",
+      "key": "A",
+      "answer": "C",
+      "correct": false,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q67",
+      "key": "A",
+      "answer": "A",
+      "correct": true,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q68",
+      "key": "D",
+      "answer": "E",
+      "correct": false,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q69",
+      "key": "E",
+      "answer": "C",
+      "correct": false,
+      "law": false
+    },
+    {
+      "id": "tjrj-analista-ia-t1-2026-q70",
+      "key": "E",
+      "answer": "E",
+      "correct": true,
+      "law": false
+    }
+  ],
+  "note": "Reselected 2026-12-14 from the same blind pass: 2 law + 2 other hard + 1 typical."
+}
