@@ -83,14 +83,18 @@ a:hover{color:var(--coral-dark)}
 .home-intro{text-align:center;padding:28px 0 4px;padding-bottom:0px}
 .home-intro h1{max-width:660px;margin:0 auto 16px;font-size:clamp(30px,4.2vw,38px);line-height:1.17;font-weight:720;letter-spacing:-.045em}
 .home-intro p{max-width:610px;margin:18px auto 0;color:var(--muted);font-size:14px;line-height:1.65}
-.exam-meta{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:18px auto 0}
-.exam-meta span{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;background:var(--paper);padding:6px 11px;color:var(--muted);font-size:11px}
-.exam-meta span::before{content:"";width:5px;height:5px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.2)}
-.exam-meta b{color:var(--ink);font-weight:650}
+.exam-card{padding:18px 22px;background:var(--paper);border:1px solid var(--line);border-radius:10px}
+.exam-card h2{margin:0;font-size:18px;line-height:1.3;letter-spacing:-.02em}
+.exam-card p{max-width:none;margin:6px 0 0;color:var(--muted);font-size:12px;line-height:1.55}
+.exam-card p.exam-card-meta{color:var(--ink);font-size:13px}
+.exam-card-links{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:10px}
+.exam-card-link{display:inline-block;color:var(--ink);font-size:12px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.exam-card-link:hover{color:var(--coral-dark)}
 .section-nav{display:flex;flex-wrap:wrap;gap:7px;padding:18px 0 9px;border-bottom:1px solid var(--line);margin-top:20px}
 .section-nav a{border:1px solid var(--line);border-radius:999px;background:var(--paper);padding:5px 12px;color:var(--ink);font-size:12px}
 .section-nav a:first-child,.section-nav a:hover{background:var(--ink);border-color:var(--ink);color:white}
 .home-section{margin-top:28px;scroll-margin-top:20px}
+#pratica.home-section{padding-top:24px}
 .home-section>.eyebrow{margin-bottom:10px}
 .surface-card,.panel,.metric,.category-progress,.setup-form,.question-card,.tools-card,.sidebar-tip,.history-row,.result-list,.empty{background:var(--paper);border:1px solid var(--line);border-radius:10px;box-shadow:none}
 .surface-card{padding:22px}
@@ -120,10 +124,6 @@ a:hover{color:var(--coral-dark)}
 .practice-grid .button{width:100%}
 .resume-link{display:block;margin-top:10px;text-align:center;color:var(--muted);font-size:11px;font-weight:400}
 .resume-link:hover{color:var(--ink)}
-.fact-list{list-style:none;padding:0;margin:14px 0 0;border-top:1px solid var(--line)}
-.fact-list li{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid var(--line);font-size:12px}
-.fact-list li span{color:var(--muted)}
-.fact-list li strong{color:var(--muted);font-weight:400}
 .study-list{padding:8px 16px}
 .study-link{display:flex;align-items:center;gap:12px;min-height:61px;padding:10px 0;border-bottom:1px solid var(--line)}
 .study-link:last-child{border-bottom:0}
@@ -131,9 +131,6 @@ a:hover{color:var(--coral-dark)}
 .study-link strong{display:block;font-size:13px;font-weight:650}
 .study-link small{display:block;color:var(--muted);font-size:11px;margin-top:1px}
 .study-link .chevron{color:var(--muted);font-size:19px}
-.guide-card h2{margin-bottom:10px}
-.guide-card p{margin:10px 0 0}
-.guide-card .fact-list{margin-top:16px}
 .narrow-page{max-width:720px}
 .narrow-page>h1,.runner-top h1,.runner-layout>div>h1{margin:7px 0 10px;color:var(--ink);font:720 clamp(29px,3.5vw,36px)/1.18 ui-sans-serif,system-ui;letter-spacing:-.04em}
 .intro{color:var(--muted);font-size:14px;margin:0 0 22px}
