@@ -1,7 +1,7 @@
 import { z } from "zod";
 import {
   StudyError, deleteSession, advanceSession, answerQuestion, finishSession, getNote,
-  isSaved, reviewQuestion, saveQuestionTime, saveNote, saveRemaining, sessionView, setSaved, startSession,
+  isSaved, priorityCounts, reviewQuestion, saveQuestionTime, saveNote, saveRemaining, sessionView, setSaved, startSession,
 } from "./study-repository";
 import { practiceUrl, resultsUrl } from "./paths";
 import type { CategoryFilter, Letter } from "./exam-public";
@@ -12,6 +12,7 @@ const sessionInput = z.object({
   mode: z.enum(["review", "timed"]),
   category: z.enum(["all", "portugues", "legislacao-etica", "especificos"]),
   ordering: z.enum(["sequential", "shuffled"]),
+  priority: z.enum(["random", "unseen", "missed"]).default("random"),
   count: z.int().min(1).max(69).optional(),
   secondsPerQuestion: z.int().min(1).max(3600).optional(),
 });
@@ -26,13 +27,14 @@ function dispatch(method: string, operation: string[], input: unknown): unknown 
   if (method === "GET") {
     if (operation.length === 2 && operation[0] === "sessions") return sessionView(operation[1]);
     if (operation.length === 4 && operation[0] === "sessions" && operation[2] === "review") return reviewQuestion(operation[1], operation[3]);
+    if (operation.length === 1 && operation[0] === "pools") return priorityCounts();
     if (operation.length === 2 && operation[0] === "saved") return { saved: isSaved(operation[1]) };
     if (operation.length === 4 && operation[0] === "sessions" && operation[2] === "notes") return { body: getNote(operation[1], operation[3]) };
   }
   if (method === "POST") {
     if (operation.length === 1 && operation[0] === "sessions") {
       const parsed = sessionInput.parse(input);
-      const session = startSession(parsed.mode, parsed.category as CategoryFilter, parsed.ordering, parsed.count, parsed.secondsPerQuestion);
+      const session = startSession(parsed.mode, parsed.category as CategoryFilter, parsed.ordering, parsed.count, parsed.secondsPerQuestion, parsed.priority);
       return { session, url: practiceUrl(session.id) };
     }
     if (operation.length === 3 && operation[0] === "sessions") {
