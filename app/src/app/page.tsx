@@ -5,6 +5,7 @@ import { dashboard, history } from "@/lib/study-repository";
 import { ProgressSummary } from "@/components/progress-summary";
 import { Typewriter } from "@/components/typewriter";
 import { PracticeLauncher } from "@/components/practice-launcher";
+import { SessionPreferences } from "@/components/session-preferences";
 import { categoryLabel } from "@/lib/exam";
 import { practiceUrl } from "@/lib/paths";
 import { useClientValue } from "@/lib/use-client-value";
@@ -25,8 +26,8 @@ export default function HomePage() {
     <nav className="section-nav" aria-label="Seções desta página"><a href="#pratica">Prática</a><a href="#seu-estudo">Seu estudo</a><a href="#guia">Objetivo de estudo</a></nav>
     {study && <ProgressSummary data={study.data} />}
     <section className="home-section" id="pratica"><span className="eyebrow">Prática</span><div className="practice-grid">
-      <div className="surface-card"><div className="card-title"><span className="card-icon" aria-hidden="true">▤</span><h2>Banco de questões</h2></div><p>Revise questões da prova.</p><div className="card-bottom"><PracticeLauncher label="Escolher uma área →" className="text-link text-button" /></div></div>
-      <div className="surface-card"><div className="card-title"><span className="card-icon" aria-hidden="true">↗</span><h2>Começar uma sessão</h2></div><p>Responda questões da prova. Cronometrado ou em modo de revisão.</p><div className="card-bottom"><PracticeLauncher label="Montar sessão" className="button primary" />{active && <Link href={practiceUrl(active.id)} className="resume-link">ou retomar sessão →</Link>}</div></div>
+      <SessionPreferences />
+      <div className="surface-card"><div className="card-title"><span className="card-icon" aria-hidden="true">↗</span><h2>Começar uma sessão</h2></div><div className="card-bottom"><PracticeLauncher label="Montar sessão" className="button primary" />{active && <Link href={practiceUrl(active.id)} className="resume-link">ou retomar sessão →</Link>}</div></div>
     </div></section>
     <section className="home-section" id="seu-estudo"><span className="eyebrow">Seu estudo</span><div className="surface-card study-list">
       <Link href="/history" className="study-link"><span className="card-icon" aria-hidden="true">◷</span><div><strong>Histórico de sessões</strong><small>{sessions.length} {sessions.length === 1 ? "sessão registrada" : "sessões registradas"}</small></div><span className="chevron" aria-hidden="true">›</span></Link>

@@ -409,3 +409,45 @@ test("review mode also records time and notes remain easy to find outside practi
   await page.setViewportSize({ width: 390, height: 844 });
   await page.screenshot({ path: test.info().outputPath("notes-mobile.png"), fullPage: true });
 });
+
+test("prioritising unseen or missed questions follows what was already answered", async ({ page }) => {
+  const correct = /Estes feijões provêm deste saco, estes feijões são pretos, logo todos/;
+  // The priority is chosen in the home preferences and every new session starts from it.
+  async function prefer(title: string) {
+    await page.goto("/");
+    await page.getByText("Preferências", { exact: true }).click();
+    await page.locator("label.choice-card", { hasText: title }).click();
+    await page.goto("/practice");
+  }
+  await page.goto("/practice");
+  await expect(page.getByRole("radio", { name: /Todas as questões.*69 questões/ })).toBeVisible();
+  await page.getByRole("button", { name: "Iniciar sessão" }).click();
+  // Question 1 is answered wrong on purpose, then the session is closed.
+  await expect(page.locator(".runner-top")).toContainText("Questão 1 de 69");
+  await page.getByRole("radio", { name: /Os feijões deste saco são pretos, assim, eles são pretos porque provêm deste saco/ }).check();
+  await page.getByRole("button", { name: "Confirmar resposta" }).click();
+  await expect(page.getByText("Resposta incorreta", { exact: false })).toBeVisible();
+  await page.getByRole("button", { name: "Encerrar sessão" }).click();
+  await expect(page.getByRole("heading", { name: "Resultados", exact: true })).toBeVisible();
+
+  await page.goto("/practice");
+  await expect(page.getByRole("radio", { name: /Todas as questões.*68 questões/ })).toBeVisible();
+  await prefer("Que errei");
+  await expect(page.getByRole("radio", { name: /Todas as questões.*1 questões/ })).toBeVisible();
+  await page.getByRole("button", { name: "Iniciar sessão" }).click();
+  await expect(page.locator(".runner-top")).toContainText("Questão 1 de 1");
+  await expect(page.getByRole("radio", { name: correct })).toBeVisible();
+  await page.getByRole("radio", { name: correct }).check();
+  await page.getByRole("button", { name: "Confirmar resposta" }).click();
+  await page.getByRole("button", { name: "Encerrar sessão" }).click();
+  await expect(page.getByRole("heading", { name: "Resultados", exact: true })).toBeVisible();
+
+  // Fixed that miss, so nothing is left to retry; unseen questions exclude the one already answered.
+  await prefer("Que errei");
+  await expect(page.getByText("Você não tem questões erradas nesta área.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Iniciar sessão" })).toBeDisabled();
+  await prefer("Ainda não respondidas");
+  await page.getByRole("button", { name: "Iniciar sessão" }).click();
+  await expect(page.locator(".runner-top")).toContainText("Questão 1 de 68");
+  await expect(page.getByRole("radio", { name: correct })).toHaveCount(0);
+});

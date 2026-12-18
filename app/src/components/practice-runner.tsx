@@ -118,7 +118,6 @@ export function PracticeRunner({ initial }: { initial: View }) {
     : view.response?.result === "correct" ? "success" : "error";
   return <div>
       <div className="runner-top"><div><span className="eyebrow">{view.session.mode === "review" ? "Modo revisão" : "Modo cronometrado"}</span><h1>{view.categoryLabel}</h1><p>Questão {view.session.position + 1} de {view.session.order.length}</p></div>
-        {view.session.mode === "timed" && <div className={`timer ${remaining <= 15 ? "urgent" : ""}`} role="timer" aria-label="Tempo restante">{Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, "0")}</div>}
       </div>
     <div className="runner-layout">
     <div>
@@ -132,7 +131,7 @@ export function PracticeRunner({ initial }: { initial: View }) {
         <button className="button secondary" disabled={busy} onClick={() => void finish()}>Encerrar sessão</button>
       </div>
     </div>
-    <aside className="study-sidebar"><QuestionTools key={`${view.session.id}:${question.id}`} sessionId={view.session.id} questionId={question.id} /><AgentStatus /></aside>
+    <aside className="study-sidebar">{view.session.mode === "timed" && <div className={`timer ${remaining <= 15 ? "urgent" : ""}`} role="timer" aria-label="Tempo restante">{Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, "0")}</div>}<QuestionTools key={`${view.session.id}:${question.id}`} sessionId={view.session.id} questionId={question.id} /><AgentStatus /></aside>
     </div>
   </div>;
 }

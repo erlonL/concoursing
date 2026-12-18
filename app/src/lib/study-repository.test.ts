@@ -153,5 +153,63 @@ describe("study persistence", () => {
     const session = study.startSession("review", "portugues", "sequential");
     for (const elapsed of [-1, 1.5, NaN, Infinity]) expect(() => study.saveQuestionTime(session.id, session.order[0], elapsed)).toThrow("Tempo decorrido inválido");
   });
+  describe("priority", () => {
+    /** Answers the active question of `session` right or wrong, then moves on. */
+    function answer(session: study.Session, id: string, correct: boolean) {
+      const key = study.displayLetter(session, id, getQuestion(id)!.key)!;
+      const wrong = key === "A" ? "B" : "A";
+      study.answerQuestion(session.id, id, correct ? key : wrong, crypto.randomUUID());
+      study.advanceSession(session.id);
+    }
 
+    it("never offers a question already answered when prioritising unseen ones", () => {
+      const first = study.startSession("review", "portugues", "sequential", 5);
+      first.order.forEach((id) => answer(first, id, true));
+      expect(study.priorityCounts().portugues).toEqual({ random: 20, unseen: 15, missed: 0 });
+      const next = study.startSession("review", "portugues", "shuffled", undefined, 120, "unseen");
+      expect(next.order).toHaveLength(15);
+      expect(next.order.filter((id) => first.order.includes(id))).toEqual([]);
+    });
+
+    it("keeps timed-out and skipped questions unseen", () => {
+      const session = study.startSession("timed", "legislacao-etica", "sequential", 3);
+      answer(session, session.order[0], false);
+      study.answerQuestion(session.id, session.order[1], null, crypto.randomUUID());
+      study.finishSession(session.id);
+      const unseen = study.startSession("review", "legislacao-etica", "sequential", undefined, 120, "unseen");
+      expect(unseen.order).not.toContain(session.order[0]);
+      expect(unseen.order).toEqual(expect.arrayContaining(session.order.slice(1)));
+      expect(unseen.order).toHaveLength(8);
+    });
+
+    it("offers only questions whose latest answer was wrong, until they are answered correctly", () => {
+      const first = study.startSession("review", "portugues", "sequential", 4);
+      const [a, b, c, d] = first.order;
+      answer(first, a, false); answer(first, b, true); answer(first, c, false); answer(first, d, true);
+      expect(study.startSession("review", "portugues", "sequential", undefined, 120, "missed").order.sort()).toEqual([a, c].sort());
+      const retry = study.startSession("review", "portugues", "sequential", 2, 120, "missed");
+      answer(retry, retry.order[0], true);
+      study.finishSession(retry.id);
+      expect(study.priorityCounts().portugues.missed).toBe(1);
+      expect(study.startSession("review", "portugues", "sequential", undefined, 120, "missed").order).toEqual([retry.order[1]]);
+    });
+
+    it("keeps random sampling over the whole category and leaves other categories alone", () => {
+      const session = study.startSession("review", "especificos", "sequential", 3);
+      session.order.forEach((id) => answer(session, id, true));
+      expect(study.startSession("review", "especificos", "sequential", undefined, 120, "random").order).toHaveLength(40);
+      expect(study.priorityCounts().all.unseen).toBe(66);
+      expect(study.priorityCounts().portugues.unseen).toBe(20);
+    });
+
+    it("rejects an empty pool, a count above the pool and an unknown priority", () => {
+      expect(() => study.startSession("review", "all", "sequential", undefined, 120, "missed")).toThrow("não tem questões erradas");
+      const session = study.startSession("review", "legislacao-etica", "sequential");
+      session.order.forEach((id) => answer(session, id, true));
+      expect(() => study.startSession("review", "legislacao-etica", "sequential", undefined, 120, "unseen")).toThrow("já respondeu todas");
+      expect(() => study.startSession("review", "all", "sequential", 61, 120, "unseen")).toThrow("Quantidade");
+      expect(() => study.startSession("review", "all", "sequential", 60, 120, "unseen")).not.toThrow();
+      expect(() => study.startSession("review", "all", "sequential", 1, 120, "other" as never)).toThrow("Prioridade inválida");
+    });
+  });
 });
