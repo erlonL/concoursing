@@ -1,4 +1,5 @@
 import { categoryLabel, getQuestion, isPracticeQuestion, questionsFor, revision, toPublicQuestion, letters, type ExamQuestion, type CategoryFilter, type Letter } from "./exam";
+import type { Priority } from "./exam-public";
 import { grade, progress, sessionTotals, type ScoredResponse } from "./scoring";
 import { DEFAULT_SECONDS, MAX_SECONDS, nextPosition, persistedRemaining } from "./timer";
 
@@ -95,12 +96,36 @@ export function questionForSession(session: Session, questionId: string): ExamQu
   };
 }
 
-export function startSession(mode: Mode, category: CategoryFilter, ordering: Ordering, count?: number, secondsPerQuestion = DEFAULT_SECONDS): Session {
+/** The latest answer per question. Blank responses (timed out, skipped) do not count as having seen it. */
+function latestAnswers(state: State): Map<string, Response> {
+  const latest = new Map<string, Response>();
+  for (const response of [...state.responses].sort((a, b) => a.answeredAt.localeCompare(b.answeredAt))) {
+    if (response.choice) latest.set(response.questionId, response);
+  }
+  return latest;
+}
+function poolFor(state: State, category: CategoryFilter, priority: Priority): ExamQuestion[] {
+  const available = questionsFor(category);
+  if (priority === "random") return available;
+  const latest = latestAnswers(state);
+  return available.filter((question) => priority === "unseen" ? !latest.has(question.id) : latest.get(question.id)?.result === "incorrect");
+}
+/** How many questions each priority can offer per category, from the answers stored so far. */
+export function priorityCounts(): Record<CategoryFilter, Record<Priority, number>> {
+  const state = load();
+  const priorities: Priority[] = ["random", "unseen", "missed"];
+  const categories: CategoryFilter[] = ["all", "portugues", "legislacao-etica", "especificos"];
+  return Object.fromEntries(categories.map((category) => [category, Object.fromEntries(priorities.map((priority) => [priority, poolFor(state, category, priority).length]))])) as Record<CategoryFilter, Record<Priority, number>>;
+}
+
+export function startSession(mode: Mode, category: CategoryFilter, ordering: Ordering, count?: number, secondsPerQuestion = DEFAULT_SECONDS, priority: Priority = "random"): Session {
   if (!( ["review", "timed"] as string[]).includes(mode)) throw new StudyError("Modo inválido", 400);
   if (!( ["all", "portugues", "legislacao-etica", "especificos"] as string[]).includes(category)) throw new StudyError("Categoria inválida", 400);
   if (!( ["sequential", "shuffled"] as string[]).includes(ordering)) throw new StudyError("Ordem inválida", 400);
+  if (!( ["random", "unseen", "missed"] as string[]).includes(priority)) throw new StudyError("Prioridade inválida", 400);
   if (!Number.isInteger(secondsPerQuestion) || secondsPerQuestion < 1 || secondsPerQuestion > MAX_SECONDS) throw new StudyError("Tempo por questão inválido", 400);
-  const available = questionsFor(category);
+  const available = poolFor(load(), category, priority);
+  if (available.length === 0) throw new StudyError(priority === "missed" ? "Você não tem questões erradas nesta área" : "Você já respondeu todas as questões desta área", 409);
   const size = count ?? available.length;
   if (!Number.isInteger(size) || size < 1 || size > available.length) throw new StudyError("Quantidade de questões inválida para esta área", 400);
   // A subset is sampled randomly, independent of its presentation order.
