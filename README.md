@@ -67,6 +67,7 @@ Abra **[127.0.0.1:3001](http://127.0.0.1:3001)** no navegador. Suas sessões, re
 | --- | --- |
 | [Guia de uso](docs/guia-de-uso.md) | Sessões, notas, resultados e regras de contagem. |
 | [Desenvolvimento](docs/desenvolvimento.md) | Instalação, banco de dados, backup e verificações. |
+| [Implantação](docs/implantacao.md) | Do pull request ao site no GitHub Pages, verificação local e reversão. |
 | [Requisitos do agente](docs/agent-nfr.md) | Regras brandas do serviço de IA local; as regras rígidas são código. |
 | [Pesquisa do tutor](docs/agent-pesquisa.md) | Como `WebSearch` e `WebFetch` se comportam hoje e o que isso pede da ferramenta própria. |
 | [Sistema de design](design/system/README.md) | Fundamentos visuais, componentes e padrões de tela. |
