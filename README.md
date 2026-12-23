@@ -74,3 +74,7 @@ Abra **[127.0.0.1:3001](http://127.0.0.1:3001)** no navegador. Suas sessões, re
 | [Escopo e arquitetura](docs/egm/fgv-study-app.md) | Planejamento do produto e decisões técnicas. |
 | [Validação do MVP](docs/egm/first_slice_report.md) | Evidências de verificação e pendências de aceitação. |
 | [Auditoria das questões](data/fgv/audit.md) | Origem, gabarito e revisão de cada questão. |
+
+## Licença
+
+O código é distribuído sob a [licença MIT](LICENSE). As provas, questões e gabaritos em `data/`, assim como o conteúdo derivado deles, pertencem aos seus respectivos autores e não são cobertos por essa licença.

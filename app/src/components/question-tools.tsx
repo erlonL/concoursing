@@ -3,7 +3,11 @@
 import { studyFetch } from "@/lib/study-api";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-export function QuestionTools({ questionId, sessionId }: { questionId: string; sessionId: string }) {
+export type Quote = { text: string; n: number };
+
+const NOTE_LIMIT = 10000;
+
+export function QuestionTools({ questionId, sessionId, quote }: { questionId: string; sessionId: string; quote?: Quote | null }) {
   const [note, setNote] = useState("");
   const [status, setStatus] = useState<"" | "saving" | "saved" | "error" | "load-error">("");
   const [loading, setLoading] = useState(true);
@@ -61,10 +65,36 @@ export function QuestionTools({ questionId, sessionId }: { questionId: string; s
     timer.current = setTimeout(() => persist(), 800);
   }
 
+  // A quote present at mount was already handled by an earlier instance.
+  const handledQuote = useRef(quote?.n);
+  const field = useRef<HTMLTextAreaElement>(null);
+  const wantFocus = useRef(false);
+  useEffect(() => {
+    if (!quote || loading || handledQuote.current === quote.n) return;
+    handledQuote.current = quote.n;
+    const entry = `"${quote.text}" -> `;
+    const base = latest.current.trimEnd();
+    const next = base ? `${base}\n\n${entry}` : entry;
+    if (next.length > NOTE_LIMIT) { setStatus("error"); return; }
+    onChange(next);
+    setOpen(true);
+    sessionStorage.setItem("notes-open", "1");
+    wantFocus.current = true;
+  // onChange only touches refs and setters.
+  }, [quote, loading]);
+  // Focus once the panel is open and the new text is in the field.
+  useEffect(() => {
+    const textarea = field.current;
+    if (!wantFocus.current || !open || !textarea) return;
+    wantFocus.current = false;
+    textarea.focus();
+    textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+  }, [open, note]);
+
   const message = status === "saving" ? "Salvando…" : status === "saved" ? "✓ Salvo" : status === "error" ? "Não foi possível salvar. Tentando de novo ao editar." : status === "load-error" ? "Não foi possível carregar a anotação desta sessão. Recarregue para tentar novamente." : "";
   return <details className="tools-card" open={open} onToggle={(event) => { const next = event.currentTarget.open; setOpen(next); sessionStorage.setItem("notes-open", next ? "1" : "0"); }}>
     <summary><h2 id={`note-title-${questionId}`}>Anotações</h2></summary>
-    <textarea id={`note-${questionId}`} aria-labelledby={`note-title-${questionId}`} value={note} disabled={loading} onChange={(event) => onChange(event.target.value)} onBlur={() => { clearTimeout(timer.current); persist(); }} rows={6} maxLength={10000} placeholder="Registre seu raciocínio ou uma dúvida…" />
+    <textarea ref={field} id={`note-${questionId}`} aria-labelledby={`note-title-${questionId}`} value={note} disabled={loading} onChange={(event) => onChange(event.target.value)} onBlur={() => { clearTimeout(timer.current); persist(); }} rows={6} maxLength={NOTE_LIMIT} placeholder="Registre seu raciocínio ou uma dúvida…" />
     <p className={`tool-status${status === "saved" || status === "saving" ? " subtle" : ""}`} role="status" aria-live="polite">{message}</p>
   </details>;
 }

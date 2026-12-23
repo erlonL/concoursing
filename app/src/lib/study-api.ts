@@ -1,7 +1,7 @@
 import { z } from "zod";
 import {
   StudyError, deleteSession, advanceSession, answerQuestion, finishSession, getNote,
-  isSaved, priorityCounts, reviewQuestion, saveQuestionTime, saveNote, saveRemaining, sessionView, setSaved, startSession,
+  isSaved, priorityCounts, reviewQuestion, saveEliminated, saveQuestionTime, saveNote, saveRemaining, sessionView, setSaved, startSession,
 } from "./study-repository";
 import { practiceUrl, resultsUrl } from "./paths";
 import type { CategoryFilter, Letter } from "./exam-public";
@@ -20,6 +20,7 @@ const answerInput = z.object({ questionId: z.string(), choice: z.enum(["A", "B",
 const timerInput = z.object({ questionId: z.string(), remainingSeconds: z.number().finite().optional(), elapsedMilliseconds: z.int().min(0).optional() });
 const finishInput = z.object({ questionId: z.string().optional(), elapsedMilliseconds: z.int().min(0).optional() });
 const noteInput = z.object({ body: z.string().max(10000) });
+const eliminatedInput = z.object({ letters: z.array(z.enum(["A", "B", "C", "D", "E"])).max(5) });
 
 type Init = { method?: string; body?: string; signal?: AbortSignal; headers?: Record<string, string>; keepalive?: boolean };
 
@@ -67,6 +68,9 @@ function dispatch(method: string, operation: string[], input: unknown): unknown 
   }
   if (method === "PUT" && operation.length === 4 && operation[0] === "sessions" && operation[2] === "notes") {
     return { body: saveNote(operation[1], operation[3], noteInput.parse(input).body) };
+  }
+  if (method === "PUT" && operation.length === 4 && operation[0] === "sessions" && operation[2] === "eliminated") {
+    return { letters: saveEliminated(operation[1], operation[3], eliminatedInput.parse(input).letters as Letter[]) };
   }
   throw new StudyError("Operação não encontrada", 404);
 }
