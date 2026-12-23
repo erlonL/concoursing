@@ -3,11 +3,11 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { QuestionCard } from "./question-card";
-import { QuestionTools } from "./question-tools";
+import { QuestionTools, type Quote } from "./question-tools";
 import { AgentStatus } from "./agent-status";
 import { studyFetch } from "@/lib/study-api";
 import { resultsUrl } from "@/lib/paths";
-import type { Letter } from "@/lib/exam-public";
+import { letters, type Letter } from "@/lib/exam-public";
 import type { sessionView } from "@/lib/study-repository";
 
 type View = ReturnType<typeof sessionView>;
@@ -16,7 +16,9 @@ export function PracticeRunner({ initial }: { initial: View }) {
   const router = useRouter();
   const [view, setView] = useState(initial);
   const [selected, setSelected] = useState<Letter | null>(initial.response?.choice ?? null);
+  const [eliminated, setEliminated] = useState<Letter[]>(initial.eliminated);
   const [remaining, setRemaining] = useState(initial.session.remainingSeconds);
+  const [quote, setQuote] = useState<Quote | null>(null);
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
   const [error, setError] = useState("");
@@ -38,7 +40,31 @@ export function PracticeRunner({ initial }: { initial: View }) {
     if (next.session.state === "completed") { router.push(resultsUrl(next.session.id)); return; }
     setView(next);
     setSelected(next.response?.choice ?? null);
+    setEliminated(next.eliminated);
     setRemaining(next.session.remainingSeconds);
+  }
+  async function saveEliminated(next: Letter[]) {
+    if (!view.question) return;
+    setEliminated(next);
+    try {
+      const result = await studyFetch(`/api/study/sessions/${view.session.id}/eliminated/${view.question.id}`, {
+        method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ letters: next }),
+      });
+      if (!result.ok) throw new Error();
+    } catch { setError("Não foi possível salvar o descarte"); }
+  }
+  function toggleEliminated(letter: Letter) {
+    const discarding = !eliminated.includes(letter);
+    const next = discarding ? [...eliminated, letter] : eliminated.filter((item) => item !== letter);
+    void saveEliminated(next);
+    if (discarding && selected === letter) setSelected(null);
+    // With every other option ruled out, the one left is the answer.
+    if (discarding && next.length === letters.length - 1) setSelected(letters.find((item) => !next.includes(item)) ?? null);
+  }
+  // Picking an option that was ruled out brings it back.
+  function select(letter: Letter) {
+    if (eliminated.includes(letter)) void saveEliminated(eliminated.filter((item) => item !== letter));
+    setSelected(letter);
   }
   async function answer(choice: Letter | null, autoAdvance = false) {
     if (!view.question || busyRef.current) return;
@@ -121,17 +147,21 @@ export function PracticeRunner({ initial }: { initial: View }) {
       </div>
     <div className="runner-layout">
     <div>
-      <QuestionCard key={question.id} question={question} selected={selected} onSelect={setSelected} disabled={answered || busy} showKey={view.session.mode === "review" && answered} />
+      <QuestionCard key={question.id} question={question} selected={selected} onSelect={select} onDeselect={() => setSelected(null)} eliminated={eliminated} onToggleEliminated={toggleEliminated} onQuote={(text) => setQuote({ text, n: Date.now() })} disabled={answered || busy} showKey={view.session.mode === "review" && answered} />
       {answered && (view.session.mode === "timed"
         ? <div className={`answer-state ${answerTone}`} role="status">Resposta registrada. O gabarito aparece no resultado.</div>
         : <p className="sr-only" role="status">{view.response?.result === "correct" ? "Resposta correta." : "Resposta incorreta."}</p>)}
       {error && <p className="error" role="alert">{error}</p>}
       <div className="actions">
-        {!answered ? <button className="button primary" disabled={!selected || busy} onClick={() => void answer(selected)}>Confirmar resposta</button> : <button className="button primary" disabled={busy} onClick={() => void advance()}>{view.session.position + 1 === view.session.order.length ? "Ver resultado" : "Próxima questão"}</button>}
+        {answered
+          ? <button className="button primary" disabled={busy} onClick={() => void advance()}>{view.session.position + 1 === view.session.order.length ? "Ver resultado" : "Próxima questão"}</button>
+          : selected
+            ? <button className="button primary" disabled={busy} onClick={() => void answer(selected)}>Confirmar resposta</button>
+            : <button className="button secondary" disabled={busy} onClick={() => void answer(null, true)}>Pular questão</button>}
         <button className="button secondary" disabled={busy} onClick={() => void finish()}>Encerrar sessão</button>
       </div>
     </div>
-    <aside className="study-sidebar">{view.session.mode === "timed" && <div className={`timer ${remaining <= 15 ? "urgent" : ""}`} role="timer" aria-label="Tempo restante">{Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, "0")}</div>}<QuestionTools key={`${view.session.id}:${question.id}`} sessionId={view.session.id} questionId={question.id} /><AgentStatus /></aside>
+    <aside className="study-sidebar">{view.session.mode === "timed" && <div className={`timer ${remaining <= 15 ? "urgent" : ""}`} role="timer" aria-label="Tempo restante">{Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, "0")}</div>}<QuestionTools key={`${view.session.id}:${question.id}`} sessionId={view.session.id} questionId={question.id} quote={quote} /><AgentStatus /></aside>
     </div>
   </div>;
 }

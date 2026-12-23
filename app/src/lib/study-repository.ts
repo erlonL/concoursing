@@ -19,14 +19,16 @@ export type Response = ScoredResponse & {
   keyStatus: "scored" | "annulled"; keyLetter: Letter | null; elapsedMs: number | null;
 };
 type Note = { sessionId: string; questionId: string; body: string; updatedAt: string };
-type State = { version: 1; sessions: Session[]; responses: Response[]; saved: { questionId: string; createdAt: string }[]; notes: Note[] };
+// Options the learner ruled out, stored as canonical letters like Response.choice.
+type Elimination = { sessionId: string; questionId: string; letters: Letter[]; updatedAt: string };
+type State = { version: 1; sessions: Session[]; responses: Response[]; saved: { questionId: string; createdAt: string }[]; notes: Note[]; eliminations?: Elimination[] };
 
 // All study data lives in this browser (localStorage), so the app can be served
 // as static files. Outside a browser (unit tests) an in-memory copy is used.
 const STORAGE_KEY = "concoursing:study:v1";
 let memory: string | null = null;
 
-function emptyState(): State { return { version: 1, sessions: [], responses: [], saved: [], notes: [] }; }
+function emptyState(): State { return { version: 1, sessions: [], responses: [], saved: [], notes: [], eliminations: [] }; }
 function readRaw(): string | null {
   try { if (typeof localStorage !== "undefined") return localStorage.getItem(STORAGE_KEY); } catch {}
   return memory;
@@ -164,6 +166,7 @@ export function sessionView(id: string) {
       ...(session.mode === "review" ? { result: currentResponse.result } : {}),
     } : null,
     answeredCount: responses.filter((r) => r.choice).length,
+    eliminated: currentId ? getEliminated(state, session, currentId) : [],
   };
 }
 
@@ -280,6 +283,7 @@ export function reviewQuestion(sessionId: string, questionId: string) {
     result: response?.result ?? "unanswered",
     elapsedMs: response?.elapsedMs ?? null,
     note: getNote(sessionId, questionId),
+    eliminated: getEliminated(load(), session, questionId),
   };
 }
 
@@ -289,6 +293,7 @@ export function deleteSession(id: string): void {
     state.sessions = state.sessions.filter((item) => item.id !== id);
     state.responses = state.responses.filter((item) => item.sessionId !== id);
     state.notes = state.notes.filter((item) => item.sessionId !== id);
+    state.eliminations = (state.eliminations ?? []).filter((item) => item.sessionId !== id);
   });
 }
 
@@ -340,6 +345,23 @@ export function getNote(sessionId: string, questionId: string): string {
   const state = load();
   noteSession(state, sessionId, questionId);
   return state.notes.find((item) => item.sessionId === sessionId && item.questionId === questionId)?.body ?? "";
+}
+function getEliminated(state: State, session: Session, questionId: string): Letter[] {
+  const stored = state.eliminations?.find((item) => item.sessionId === session.id && item.questionId === questionId)?.letters ?? [];
+  return stored.flatMap((letter) => displayLetter(session, questionId, letter) ?? []).sort();
+}
+/** Saves the options ruled out for a question, as the letters shown to the learner. */
+export function saveEliminated(sessionId: string, questionId: string, shown: Letter[]): Letter[] {
+  if (shown.some((letter) => !letters.includes(letter))) throw new StudyError("Alternativa inválida", 400);
+  return mutate((state) => {
+    const session = noteSession(state, sessionId, questionId);
+    if (session.state !== "active" || session.order[session.position] !== questionId) throw new StudyError("Descarte fora da questão ativa", 409);
+    const order = session.optionOrders[questionId] ?? letters;
+    const canonical = [...new Set(shown)].map((letter) => order[letters.indexOf(letter)]);
+    const rest = (state.eliminations ?? []).filter((item) => !(item.sessionId === sessionId && item.questionId === questionId));
+    state.eliminations = canonical.length ? [...rest, { sessionId, questionId, letters: canonical, updatedAt: new Date().toISOString() }] : rest;
+    return getEliminated(state, session, questionId);
+  });
 }
 export function notes(): { sessionId: string; questionId: string; body: string; updatedAt: string; createdAt: string }[] {
   const state = load();

@@ -83,7 +83,7 @@ export function ResultsReview({ sessionId, rows }: { sessionId: string; rows: Re
       <div className="review-dialog-heading"><div className="review-title"><h2 id={titleId}>{current?.label ?? "Revisar questão"}</h2>{current && <span className="eye-group"><AnswerVisibility visible={shown} label={current.label} what="resposta correta e sua resposta" onToggle={() => toggleAnswer(current.id)} /><AnswerVisibility small visible={choiceShown} label={current.label} what="sua resposta e anotações" onToggle={() => shown ? toggleAnswer(current.id) : toggleChoice(current.id)} /></span>}</div><button type="button" className="dialog-close" aria-label="Fechar revisão" onClick={close}>×</button></div>
       <div className="review-dialog-body">
         {error ? <div role="alert"><p>{error}</p><button className="button secondary" onClick={() => { if (current) void open(current); }}>Tentar novamente</button></div> : review ? <>
-          <QuestionCard question={review.question} selected={choiceShown ? review.choice : null} showKey={shown} />
+          <QuestionCard question={review.question} selected={choiceShown ? review.choice : null} eliminated={choiceShown ? review.eliminated : []} showKey={shown} />
           <AgentChat key={review.question.id} question={review.question} keyContext={{
             key_status: review.question.keyStatus === "annulled" ? "annulled" : shown && review.question.key ? "revealed" : "hidden",
             official_key: shown && review.question.key ? review.question.key : null,

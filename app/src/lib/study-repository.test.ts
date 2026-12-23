@@ -31,6 +31,29 @@ describe("study persistence", () => {
     expect(result.responses).toHaveLength(9);
     expect(result.responses.find((r) => r.questionId === questions[29].id)?.result).toBeUndefined();
   });
+  it("keeps ruled-out options per session and question, in the letters the learner sees", () => {
+    const first = study.startSession("review", "portugues", "sequential");
+    const second = study.startSession("review", "portugues", "sequential");
+    const id = first.order[0];
+    expect(study.saveEliminated(first.id, id, ["C", "A", "C"])).toEqual(["A", "C"]);
+    expect(study.sessionView(first.id).eliminated).toEqual(["A", "C"]);
+    expect(study.sessionView(second.id).eliminated).toEqual([]);
+    expect(study.saveEliminated(first.id, id, [])).toEqual([]);
+    expect(study.sessionView(first.id).eliminated).toEqual([]);
+    expect(() => study.saveEliminated(first.id, first.order[1], ["B"])).toThrow("fora da questão ativa");
+    expect(() => study.saveEliminated(first.id, id, ["Z" as never])).toThrow("Alternativa inválida");
+    study.saveEliminated(first.id, id, ["B"]);
+    study.deleteSession(first.id);
+    expect(study.sessionView(second.id).eliminated).toEqual([]);
+  });
+  it("returns the ruled-out options with the question review once the session is finished", () => {
+    const session = study.startSession("review", "portugues", "sequential");
+    const id = session.order[0];
+    study.saveEliminated(session.id, id, ["D", "B"]);
+    study.finishSession(session.id);
+    expect(study.reviewQuestion(session.id, id).eliminated).toEqual(["B", "D"]);
+    expect(study.reviewQuestion(session.id, session.order[1]).eliminated).toEqual([]);
+  });
   it("keeps notes scoped to a session and rejects writes outside its active question", () => {
     const first = study.startSession("review", "portugues", "sequential");
     const second = study.startSession("review", "portugues", "sequential");
